@@ -52,7 +52,7 @@ Full analysis with code and charts: [notebooks/01_cardd_eda.ipynb](../notebooks/
 
 | What | Status | Guide |
 |---|---|---|
-| CarDD official licence | email ready, not sent | `docs/cardd_license_request.md` |
+| CarDD official licence | email sent 24 Nov 2026, waiting for reply | `docs/cardd_license_request.md` |
 | Jordanian test photos (100–300) | not started | `data/jordan/HOW_TO_TAKE_PHOTOS.md` |
 | Garage prices (3–5 garages) | not started | `pricing/garage_questionnaire_ar.md` |
 | Real repair bills (20–30) | not started | `data/jordan/consent_log.csv` |
