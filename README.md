@@ -19,7 +19,10 @@ car-damage-ai/
 │   ├── raw/
 │   │   ├── cardd_hf/            CarDD damage photos (2,816, research use)
 │   │   └── carparts-seg/        car-parts photos (3,833: bumper, door, hood…)
-│   ├── processed/               cleaned data ready for training (phase 3)
+│   ├── processed/               made by the EDA notebooks
+│   │   ├── cardd_split.csv        train/val/test for each CarDD photo
+│   │   ├── cardd_damages.csv      one row per damage (class, box, mask size)
+│   │   └── carparts_split.csv     leakage-free split by original photo
 │   └── jordan/                  our own Jordanian photos
 │       ├── HOW_TO_TAKE_PHOTOS.md
 │       ├── consent_log.csv      one line per car (private)
@@ -36,16 +39,21 @@ car-damage-ai/
 ├── src/                       ← code
 │   └── data/
 │       ├── download_cardd.py    downloads CarDD
-│       ├── explore.py           counts + charts for the report
+│       ├── load.py              loads both datasets into tables (used everywhere)
+│       ├── explore.py           first quick charts (replaced by the notebooks)
 │       └── blur.py              blurs plates/faces, removes GPS data
 │
-├── reports/
-│   ├── data_report.md           what the datasets contain (phase 2 result)
-│   ├── data_summary.json        the numbers behind the report
-│   └── figures/                 charts and example images
+├── notebooks/                 ← START HERE to understand the data
+│   ├── 01_cardd_eda.ipynb       EDA of the damage dataset, step by step
+│   └── 02_carparts_eda.ipynb    EDA of the car-parts dataset, step by step
 │
-└── notebooks/                 ← experiments (phase 3+)
+└── reports/
+    ├── data_report.md           short summary of the EDA findings
+    ├── data_summary.json        numbers from the first quick look
+    └── figures/                 all charts (eda_*.png)
 ```
+
+Notebooks are saved to git **without outputs** (nbstripout), so CarDD photos never leave this laptop. To see the results, open the notebook and Run All.
 
 ## Setup (once)
 
@@ -63,6 +71,7 @@ The car-parts dataset: download https://github.com/ultralytics/assets/releases/d
 |---|---|
 | 1. Setup & legal | Done (CarDD license email waiting to be sent) |
 | 2. Data collection | Public data done. Jordanian photos + garage prices: to collect |
+| 2b. EDA (understand the data) | Done — see `notebooks/` and `reports/data_report.md` |
 | 3. CNN photo check | Next |
 
 ## Training compute
