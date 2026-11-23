@@ -1,0 +1,13 @@
+damage_type,severity,decision,body_hours_low,body_hours_high,needs_paint,note
+scratch,minor,repair,0.5,1,yes,polish or spot paint
+scratch,moderate,repair,1,2,yes,repaint the panel
+scratch,severe,repair,2,3,yes,filler + repaint
+dent,minor,repair,1,2,yes,paintless or small body work
+dent,moderate,repair,2,4,yes,body work + repaint
+dent,severe,replace,1,2,yes,replace panel (fitting hours)
+crack,minor,repair,1,2,yes,plastic welding (bumpers)
+crack,moderate,replace,1,2,yes,replace part
+crack,severe,replace,1,2,yes,replace part
+glass_shatter,any,replace,1,2,no,replace glass
+lamp_broken,any,replace,0.5,1,no,replace light unit
+tire_flat,any,replace,0.25,0.5,no,replace tire (or repair puncture)

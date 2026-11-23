@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# datasets and private photos never go to GitHub
+data/raw/
+data/processed/
+data/jordan/*
+!data/jordan/HOW_TO_TAKE_PHOTOS.md
+
+# training outputs and model weights
+runs/
+*.pt
+*.onnx
+
+.env
+
+# CarDD photos must not be shared (licence)
+reports/figures/cardd_examples.png

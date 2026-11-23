@@ -1,0 +1,15 @@
+# Phase 1-2: data work (no deep learning yet)
+numpy
+pandas
+matplotlib
+seaborn
+opencv-python<5   # v5 removed the Haar detectors used by blur.py
+pillow
+tqdm
+pyyaml
+pycocotools
+huggingface_hub
+jupyter
+
+# Phase 3+ (installed later, needs CUDA build for the GPU):
+# torch torchvision ultralytics onnx onnxruntime

@@ -1,0 +1,61 @@
+{
+  "carparts": {
+    "images_per_split": {
+      "train": 3156,
+      "val": 401,
+      "test": 276
+    },
+    "parts": 20374,
+    "classes": 23,
+    "per_class": {
+      "front_light": 3088,
+      "hood": 2080,
+      "front_glass": 2062,
+      "front_bumper": 1978,
+      "back_light": 1902,
+      "front_door": 1409,
+      "back_door": 1252,
+      "back_glass": 1058,
+      "wheel": 877,
+      "back_bumper": 870,
+      "front_left_light": 504,
+      "right_mirror": 499,
+      "left_mirror": 497,
+      "front_right_light": 474,
+      "back_left_light": 291,
+      "front_left_door": 279,
+      "back_left_door": 255,
+      "front_right_door": 248,
+      "back_right_light": 241,
+      "back_right_door": 224,
+      "trunk": 173,
+      "tailgate": 101,
+      "object": 12
+    }
+  },
+  "cardd": {
+    "images": 2816,
+    "damages": 6211,
+    "per_class": {
+      "scratch": 2560,
+      "dent": 1806,
+      "crack": 651,
+      "lamp broken": 494,
+      "glass shatter": 475,
+      "tire flat": 225
+    },
+    "avg_damages_per_image": 2.21,
+    "median_box_pct_of_image": {
+      "scratch": 5.4,
+      "tire flat": 36.5,
+      "crack": 1.0,
+      "dent": 8.3,
+      "lamp broken": 18.6,
+      "glass shatter": 66.8
+    },
+    "median_resolution": [
+      1000,
+      667
+    ]
+  }
+}

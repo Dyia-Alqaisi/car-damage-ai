@@ -1,0 +1,8 @@
+item,unit,price_low_jd,price_high_jd,source,date_collected
+body_work,per hour,,,TO COLLECT,
+paint_one_panel,per panel (door / fender / hood),,,TO COLLECT,
+paint_bumper,per bumper,,,TO COLLECT,
+fitting_part,per part replaced,,,TO COLLECT,
+plastic_welding,per crack,,,TO COLLECT,
+polish_scratch,per panel,,,TO COLLECT,
+tire_puncture_repair,per tire,,,TO COLLECT,
