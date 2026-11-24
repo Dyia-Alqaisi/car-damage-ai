@@ -1,0 +1,18 @@
+- **“58 tests” is outdated:** Codex’s round-3 notes record **126 passed**, including PDF and consistency coverage (`docs/codex_notes.md`).
+- **Round 3 is completed, not “running”:** Codex implemented configurable consistency rules, mixed-damage filtering, photo overlays, pagination, and DEMO banners on every applicable PDF page.
+- **Claude found three severity/rules bugs, not just the two described:** replacement masks also inflated surface-damage severity; Codex fixed this (`docs/review_round2_claude.md`).
+- **“Test touched once” is false:** test photos informed shortcut checks, interim pipeline inspection, and subsequent consistency changes.
+- **“Fair same-zoom” and “CNN does look at damage” overstate evidence:** sampling remains unmatched after negative rejection; positives use boxes without mask verification; no grouped confidence intervals exist (`cnn_shortcut_test.py`).
+- **“Intact” and “checked by eye” are unsupported:** parts photos are automatically labelled clean; no completed negative-audit record establishes their cleanliness.
+- **Crop relabelling uses 40% bounding-box overlap**, not 40% visible damage-mask area (`prepare_data.py`).
+- **Tire AUC rounds to 0.983**, not 0.984 (`test_metrics.json`).
+- **Real-model API smoke-test details lack saved supporting records:** API tests inject fake assessors; pipeline JSON supports inference/pricing and hashes, not the claimed HTTP sequence or 292–709 JOD.
+- **“Whole system works” overstates validation:** saved pipeline results contain **six zero subtotals** and **nine photos with unpriced lines**; costs lack real-bill validation.
+- **“Secrets only from environment” is false:** settings include a public development JWT secret.
+- **Blur is attempted, not guaranteed:** Haar detectors can miss Jordanian plates/faces (`backend/README.md`).
+- **“Cost above norm” uses synthetic thresholds**, not measured norms.
+- **Severity union excludes replacement-only and implausible masks.**
+- **“Pre-labels ready” lacks generated artifacts:** only the tool/guide exists.
+- **Resolution ablation also changes `mask_ratio`**, confounding resolution-only conclusions.
+- **Missing Codex work:** payload-bound idempotency, concurrency safeguards, partial-subtotal handling, pricing aliases, and documented unresolved cross-photo identity.
+- **04:55 completion, billing/workspace assertions, independent 58-test rerun, and precommit secret scan lack corroborating records.**
