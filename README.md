@@ -59,6 +59,7 @@ car-damage-ai/
 │       └── engine.py            price tables → JD range per part
 │
 ├── backend/                   ← Codex: FastAPI server (see backend/README.md)
+├── frontend/                  ← Codex: React web app (see frontend/README_FRONTEND.md)
 ├── tests/                     ← pytest (run: python -m pytest tests -q --basetemp=.pytest_tmp)
 ├── runs/                      ← trained models + results (not on GitHub)
 │
@@ -96,6 +97,7 @@ The car-parts dataset: download https://github.com/ultralytics/assets/releases/d
 | 5. Severity + price engine | Built by Codex, reviewed by Claude, tests pass |
 | 6. Evaluation | Tools ready; final numbers after training (`src/evaluation/summarize.py`) |
 | 7. Backend API | Built by Codex, tests pass (`backend/README.md`) |
+| 8. Frontend | First version by Codex (`frontend/README_FRONTEND.md`), build passes |
 
 Full report of the night's work: `reports/work_report_2026-11-24.md`. Design + reviews: `docs/`.
 

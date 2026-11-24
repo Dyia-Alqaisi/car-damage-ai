@@ -12,6 +12,7 @@ This report was **fact-checked by Codex** (`docs/review_round4_codex_factcheck.m
 | 4. YOLO damage + part models | ✅ Parts done · ⏳ damage still training on Modal | Parts: test mask mAP50 **0.878** (mAP50-95 0.706), 4.8 ms/photo. Damage @1024: val mask mAP50 ≈ 0.65 at epoch 24/80 and rising (finishes ≈ 05:30). |
 | 5. Severity + price engine (Codex) | ✅ Done | Multi-part rules, CSV repair rules, part-family + damage–part consistency rules, DEMO-price flag. **126 tests pass** (re-run by Claude). |
 | 6. Evaluation | ✅ Tools done · ⏳ final damage numbers | Metrics summary, CNN shortcut test, end-to-end pipeline check, saved API smoke test. |
+| 8. Frontend, first version (Codex, 04:18–04:34) | ✅ Built | React + TypeScript: login, claim upload, damage outlines on photos, estimate table, DEMO banner, insurer approve/reject/expert, PDF download, Arabic/English (RTL). `npm run build` + `npm run lint` pass (verified by Claude); Codex ran browser and live-API smoke checks. Not yet reviewed by eye by Claude. |
 | 7. Backend API (Codex) | ✅ Done | Login, roles, claims, audit log, PDF with photos — smoke-tested **with the real models** (record saved). |
 
 **What "works end to end" means here:** the software runs from photo upload to PDF with the real models. It does **not** yet mean the prices are correct: prices are DEMO, the part model is weak on close-ups, and nothing is validated on Jordanian cars or real bills yet. In the 12-photo pipeline check, 6 photos ended with no priced line (sent to expert review) — the safety rules are doing their job, but it shows how much the part model still needs phase 4b.
@@ -145,5 +146,5 @@ The 1024 model is **not** chosen yet: the choice between 640 and 1024 will be ma
 | 4 | Cross-photo merge: keep the price when one photo says expert review, mark "needs confirmation" | Codex |
 | 5 | Garage prices → replace DEMO prices | Dyia |
 | 6 | Jordanian photos + repair bills → first real test of the whole system and the severity thresholds | Dyia |
-| 7 | Phase 8: frontend (React, Arabic/English) on the finished API | next |
+| 7 | Phase 8: review the first frontend version by eye (Arabic texts too), then polish | Claude + Dyia |
 | 8 | CarDD licence reply → official split, retrain | Dyia / Claude |
