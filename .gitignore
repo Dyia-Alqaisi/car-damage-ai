@@ -26,3 +26,7 @@ backend/storage/
 *.db-wal
 .pytest_cache/
 .pytest_tmp/
+
+# frontend
+frontend/node_modules/
+frontend/dist/
