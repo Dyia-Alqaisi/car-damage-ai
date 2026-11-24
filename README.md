@@ -41,7 +41,26 @@ car-damage-ai/
 │       ├── download_cardd.py    downloads CarDD
 │       ├── load.py              loads both datasets into tables (used everywhere)
 │       ├── explore.py           first quick charts (replaced by the notebooks)
-│       └── blur.py              blurs plates/faces, removes GPS data
+│       ├── blur.py              blurs plates/faces, removes GPS data
+│       └── leakage_audit.py     finds near-duplicate photos across splits
+│   ├── training/                ← Claude
+│   │   ├── prepare_data.py      raw data → YOLO + CNN training formats
+│   │   ├── modal_app.py         trains all models on Modal GPUs (settings in JOBS)
+│   │   └── train_cnn.py         EfficientNet-B0 photo check
+│   ├── pipeline/                ← Claude
+│   │   ├── inference.py         runs the 3 models on a photo (RealAssessor)
+│   │   └── run_claim.py         end-to-end test: photo → models → severity → JD
+│   ├── evaluation/              ← Claude
+│   │   ├── summarize.py         all model metrics → reports/model_results.md
+│   │   └── cnn_shortcut_test.py checks the CNN learned damage, not dataset style
+│   └── pricing/                 ← Codex
+│       ├── types.py             shared data types (contract in docs/interfaces.md)
+│       ├── severity.py          damage → part → minor/moderate/severe → repair/replace
+│       └── engine.py            price tables → JD range per part
+│
+├── backend/                   ← Codex: FastAPI server (see backend/README.md)
+├── tests/                     ← pytest (run: python -m pytest tests -q --basetemp=.pytest_tmp)
+├── runs/                      ← trained models + results (not on GitHub)
 │
 ├── notebooks/                 ← START HERE to understand the data
 │   ├── 01_cardd_eda.ipynb       EDA of the damage dataset, step by step
@@ -69,10 +88,16 @@ The car-parts dataset: download https://github.com/ultralytics/assets/releases/d
 
 | Phase | Status |
 |---|---|
-| 1. Setup & legal | Done (CarDD license email waiting to be sent) |
+| 1. Setup & legal | Done (CarDD licence request sent 24 Nov, waiting) |
 | 2. Data collection | Public data done. Jordanian photos + garage prices: to collect |
 | 2b. EDA (understand the data) | Done — see `notebooks/` and `reports/data_report.md` |
-| 3. CNN photo check | Next |
+| 3. CNN photo check | Done — test mean AUC 0.961, fair gate AUC 0.922 |
+| 4. YOLO damage + parts | Training on Modal (night of 24 Nov) |
+| 5. Severity + price engine | Built by Codex, reviewed by Claude, tests pass |
+| 6. Evaluation | Tools ready; final numbers after training (`src/evaluation/summarize.py`) |
+| 7. Backend API | Built by Codex, tests pass (`backend/README.md`) |
+
+Full report of the night's work: `reports/work_report_2026-11-24.md`. Design + reviews: `docs/`.
 
 ## Training compute
 

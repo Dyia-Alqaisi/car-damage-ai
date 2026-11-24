@@ -18,3 +18,11 @@ runs/
 
 # CarDD photos must not be shared (licence)
 reports/figures/cardd_examples.png
+
+# Backend private uploads and SQLite state
+backend/storage/
+*.db
+*.db-shm
+*.db-wal
+.pytest_cache/
+.pytest_tmp/

@@ -1,0 +1,9 @@
+# DEMO - synthetic examples, NOT real Jordanian prices. Currency JOD.
+item,unit,price_low_jd,price_high_jd,source,date_collected
+body_work,per hour,8,15,DEMO NOT REAL JORDANIAN PRICES,
+paint_one_panel,per item,35,75,DEMO NOT REAL JORDANIAN PRICES,
+paint_bumper,per item,30,65,DEMO NOT REAL JORDANIAN PRICES,
+fitting_part,per item,10,30,DEMO NOT REAL JORDANIAN PRICES,
+plastic_welding,per item,10,25,DEMO NOT REAL JORDANIAN PRICES,
+polish_scratch,per item,5,15,DEMO NOT REAL JORDANIAN PRICES,
+tire_puncture_repair,per item,3,8,DEMO NOT REAL JORDANIAN PRICES,

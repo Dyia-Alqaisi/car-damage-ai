@@ -22,7 +22,7 @@ ULTRA = "8.4.218"
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("libgl1", "libglib2.0-0")
-    .pip_install("torch==2.11.0", "torchvision", f"ultralytics=={ULTRA}", "scikit-learn", "pandas", "pyyaml")
+    .pip_install("torch==2.11.0", "torchvision==0.26.0", f"ultralytics=={ULTRA}", "scikit-learn", "pandas", "pyyaml")
     .add_local_dir(Path(__file__).parent, "/root/training")
 )
 vol = modal.Volume.from_name("car-damage-data", create_if_missing=True)

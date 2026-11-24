@@ -1,0 +1,15 @@
+# PROVISIONAL area thresholds, not validated against Jordanian repair bills.
+# minor < minor_max; moderate <= moderate_max; severe above moderate_max.
+# Tune per damage type on validation data, then garage invoices.
+assignment_overlap: 0.15
+thresholds:
+  scratch: {minor_max: 0.10, moderate_max: 0.40}
+  dent: {minor_max: 0.10, moderate_max: 0.40}
+  crack: {minor_max: 0.05, moderate_max: 0.20}
+# These types use CSV rules without area thresholds, only on their own family.
+# Spillover onto other families is ignored and recorded in line reasons.
+always_replace: [glass_shatter, lamp_broken, tire_flat]
+replacement_parts:
+  glass_shatter: [windshield, back_glass, mirror]
+  lamp_broken: [headlight, tail_light]
+  tire_flat: [wheel]

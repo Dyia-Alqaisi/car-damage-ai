@@ -174,10 +174,6 @@ def prepare_cnn():
     print(pd.crosstab(df.source, df.split))
 
 
-if __name__ == "__main__":
-    prepare_damage()
-    prepare_parts()
-    prepare_cnn()
 
 
 def crop_aware_cnn_labels():
@@ -203,3 +199,17 @@ def crop_aware_cnn_labels():
     lab.to_csv(PROC / "cnn" / "labels.csv", index=False)
     print(f"[cnn] crop-aware labels: {changed} CarDD photos changed; "
           f"{int(((lab.source == 'cardd') & (lab.any_damage == 0)).sum())} CarDD photos have no damage left in the crop")
+
+
+def save_cardd_sizes():
+    from src.data.load import load_cardd
+    im, _ = load_cardd(with_masks=False)
+    im[["image_id", "width", "height"]].to_csv(PROC / "cardd_sizes.csv", index=False)
+
+
+if __name__ == "__main__":
+    prepare_damage()
+    prepare_parts()
+    prepare_cnn()
+    save_cardd_sizes()
+    crop_aware_cnn_labels()  # must run after prepare_cnn (fixed after Codex review round 2)

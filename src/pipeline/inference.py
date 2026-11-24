@@ -27,10 +27,20 @@ DAMAGE_IMGSZ, PARTS_IMGSZ = 1024, 640
 CNN_CLASSES = ["dent", "scratch", "crack", "glass_shatter", "lamp_broken", "tire_flat"]
 
 
+def _sha(p: Path) -> str:
+    import hashlib
+    if not p.exists():
+        return "missing"
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:12]
+
+
 def model_version() -> str:
-    def tag(p: Path) -> str:
-        return f"{p.parent.parent.name if p.parent.name == 'weights' else p.parent.name}@{int(p.stat().st_mtime)}" if p.exists() else "missing"
-    return f"damage={tag(DAMAGE_W)};parts={tag(PARTS_W)};cnn={tag(CNN_W)}"
+    """Content hashes of the weights (not file dates), so a claim names the exact models used."""
+    return f"damage={_sha(DAMAGE_W)};parts={_sha(PARTS_W)};cnn={_sha(CNN_W)};cnn_pre=centre384-torchvision"
 
 
 class RealAssessor:
@@ -74,12 +84,10 @@ class RealAssessor:
             return {"damage_prob": None, "per_class": {}, "shadow_mode": True, "available": False}
         import torch
 
-        h, w = img_bgr.shape[:2]
-        s = min(h, w)
-        crop = img_bgr[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
-        x = cv2.resize(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB), (384, 384)).astype(np.float32) / 255
-        x = (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
-        t = torch.from_numpy(x.transpose(2, 0, 1)).float()[None].to(self.device)
+        from PIL import Image
+        from src.training.train_cnn import preprocess  # same preprocessing as training/eval
+
+        t = preprocess(Image.fromarray(cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)))[None].to(self.device)
         with torch.no_grad():
             p = torch.sigmoid(self.cnn(t))[0].cpu().numpy()
         return {"damage_prob": float(p.max()), "per_class": dict(zip(CNN_CLASSES, map(float, p))),
@@ -88,6 +96,8 @@ class RealAssessor:
     def assess(self, images: list[np.ndarray], photo_ids: list[str]) -> list[PhotoDetections]:
         """images: BGR uint8 arrays (as read by cv2)."""
         out = []
+        if len(images) != len(photo_ids):
+            raise ValueError("images and photo_ids must have the same length")
         for img, pid in zip(images, photo_ids):
             H, W = img.shape[:2]
             rd = self.damage.predict(img, imgsz=DAMAGE_IMGSZ, conf=DAMAGE_CONF, retina_masks=True,

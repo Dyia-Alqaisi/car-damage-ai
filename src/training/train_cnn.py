@@ -28,6 +28,12 @@ def centre_square(im: Image.Image) -> Image.Image:
     return im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
 
 
+def preprocess(im: Image.Image) -> torch.Tensor:
+    """Exact eval-time preprocessing (shared with inference and tests)."""
+    tf = T.Compose([T.Resize((SIZE, SIZE)), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+    return tf(centre_square(im.convert("RGB")))
+
+
 class CnnSet(Dataset):
     def __init__(self, df, root, train):
         self.df, self.root = df.reset_index(drop=True), Path(root)
@@ -45,7 +51,7 @@ class CnnSet(Dataset):
         return self.tf(im), torch.tensor(r[CLASSES].values.astype(np.float32))
 
 
-def evaluate(model, loader, dev):
+def evaluate(model, loader, dev, fixed_threshold: float | None = None):
     model.eval()
     ps, ys = [], []
     with torch.no_grad(), torch.autocast(dev, enabled=dev == "cuda"):
@@ -60,7 +66,7 @@ def evaluate(model, loader, dev):
     gate = {"auc": float(roc_auc_score(any_y, any_p))}
     # threshold for >= 95% recall of damaged photos
     ths = np.sort(any_p[any_y == 1])
-    th = float(ths[int(0.05 * len(ths))]) if len(ths) else 0.5
+    th = fixed_threshold if fixed_threshold is not None else (float(ths[int(0.05 * len(ths))]) if len(ths) else 0.5)
     pred = any_p >= th
     gate.update({"threshold_95_recall": th, "recall": float(pred[any_y == 1].mean()),
                  "false_alarm_rate": float(pred[any_y == 0].mean()), "n_damaged": int(any_y.sum()),
@@ -112,7 +118,9 @@ def main(data: str, out: str, epochs: int = 25, head_epochs: int = 3, bs: int = 
             json.dump(m, open(out / "val_metrics.json", "w"), indent=2)
     pd.DataFrame(log).to_csv(out / "history.csv", index=False)
     model.load_state_dict(torch.load(out / "best.pt", map_location=dev))
-    json.dump(evaluate(model, dl_te, dev), open(out / "test_metrics.json", "w"), indent=2)  # touched once
+    val_th = json.load(open(out / "val_metrics.json"))["gate"]["threshold_95_recall"]
+    # test touched once, at the threshold chosen on validation (fixed after Codex review round 2)
+    json.dump(evaluate(model, dl_te, dev, fixed_threshold=val_th), open(out / "test_metrics.json", "w"), indent=2)
     print("done; best val mean AUC", best)
 
 
