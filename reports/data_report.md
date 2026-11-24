@@ -56,3 +56,9 @@ Full analysis with code and charts: [notebooks/01_cardd_eda.ipynb](../notebooks/
 | Jordanian test photos (100–300) | not started | `data/jordan/HOW_TO_TAKE_PHOTOS.md` |
 | Garage prices (3–5 garages) | not started | `pricing/garage_questionnaire_ar.md` |
 | Real repair bills (20–30) | not started | `data/jordan/consent_log.csv` |
+
+## Leakage audit (24 Nov 2026, after Codex review)
+
+`src/data/leakage_audit.py` compares 64-bit image fingerprints (normal + mirrored) across splits.
+- Car parts (clean split): **0** near-duplicate pairs across splits.
+- CarDD: 8 candidate pairs; checked by eye → **4 real twins** (mirrored / recoloured copies of the same photo): 000131↔001605, 002415↔002926, 002748↔002756, 001377↔003094. Both twins moved to train. Final split: train 2,255 · val 280 · test 281.

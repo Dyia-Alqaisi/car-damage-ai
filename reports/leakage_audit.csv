@@ -1,0 +1,9 @@
+dataset,a,b,split_a,split_b,distance
+cardd,000027,002615,train,val,5
+cardd,000131,001605,test,train,1
+cardd,001377,003094,train,test,5
+cardd,001393,002051,test,train,6
+cardd,002415,002926,val,train,1
+cardd,002615,003652,val,train,6
+cardd,002615,003724,val,train,5
+cardd,002748,002756,train,val,2
