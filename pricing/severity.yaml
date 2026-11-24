@@ -13,3 +13,16 @@ replacement_parts:
   glass_shatter: [windshield, back_glass, mirror]
   lamp_broken: [headlight, tail_light]
   tire_flat: [wheel]
+# Provisional semantic guard, independent of overlap and repair/replace CSV rules.
+# Disable to restore the previous surface-damage behavior; edit lists to tune.
+# Mirror includes its painted housing. Lamp lenses and wheel/glass surfaces are
+# excluded from panel scratch/dent/crack rules: those rules assume bodywork/paint.
+# Unknown damage labels still require expert review, rather than being ignored.
+consistency_enabled: true
+plausible_parts:
+  glass_shatter: [windshield, back_glass, mirror]
+  lamp_broken: [headlight, tail_light]
+  tire_flat: [wheel]
+  scratch: [bumper, door, hood, trunk_tailgate, mirror]
+  dent: [bumper, door, hood, trunk_tailgate, mirror]
+  crack: [bumper, door, hood, trunk_tailgate, mirror]

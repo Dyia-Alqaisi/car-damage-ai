@@ -98,3 +98,20 @@ and no commits made. Other collaborators' workspace changes were left intact.
 Agentic OS boot was blocked by the environment's approval policy; read its local
 AGENTS.md and context instead. Durable task decisions are recorded here because
 the OS memory location is outside this task's writable scope.
+
+## Round 3 - 2026-11-24
+
+- Added configurable damage/part consistency (`consistency_enabled`, `plausible_parts`).
+  Mismatch-only lines abstain with `damage_part_mismatch` and null prices; mixed
+  lines price only plausible damage, exclude mismatched masks, and emit warnings.
+  Panel scratch/dent/crack includes mirror housings; excludes glass, wheels and
+  lamp lenses because current CSV rules assume bodywork/paint. Lists are in YAML.
+- ReportLab PDF now embeds each stored blurred photo with red damage polygons,
+  a paginated line table (explicit Unpriced cells), and a DEMO banner on every
+  demo-priced page. Photo paths come from authorized claim database records.
+- Validation: requested pytest command with PowerShell `$env:TEMP` expansion:
+  **126 passed**, one existing development SECRET_KEY warning. Checked polygon
+  transforms, stored redacted pixels, pagination, and a rendered 8-photo PDF.
+  `git diff --check` passed. No packages installed; no commits. Claude's folders
+  and concurrent report/labelling work were left untouched. OS memory decisions
+  remain here because boot is blocked and its memory path is outside write scope.

@@ -278,7 +278,9 @@ def create_app(settings: Settings | None = None, assessor: Assessor | None = Non
     @app.get("/api/v1/claims/{claim_id}/report.pdf")
     def get_report(claim_id: str, user=Depends(current_user), session=Depends(db)):
         claim = owned_claim(claim_id, user, session)
-        return Response(report_pdf(claim_out(claim)), media_type="application/pdf",
+        photo_paths = {photo.id: photo.path for photo in session.scalars(
+            select(Photo).where(Photo.claim_id == claim.id))}
+        return Response(report_pdf(claim_out(claim), photo_paths), media_type="application/pdf",
                         headers={"Content-Disposition": f'attachment; filename="claim-{claim.id}.pdf"'})
 
     @app.get("/api/v1/claims/{claim_id}/photos/{photo_id}")

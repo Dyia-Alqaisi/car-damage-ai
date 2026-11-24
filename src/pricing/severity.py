@@ -26,6 +26,12 @@ class SeverityConfig:
     replacement_parts: dict[str, list[str]] = field(default_factory=lambda: {
         "glass_shatter": ["windshield", "back_glass", "mirror"],
         "lamp_broken": ["headlight", "tail_light"], "tire_flat": ["wheel"]})
+    consistency_enabled: bool = True
+    plausible_parts: dict[str, list[str]] = field(default_factory=lambda: {
+        "glass_shatter": ["windshield", "back_glass", "mirror"],
+        "lamp_broken": ["headlight", "tail_light"], "tire_flat": ["wheel"],
+        **{label: ["bumper", "door", "hood", "trunk_tailgate", "mirror"]
+           for label in ("scratch", "dent", "crack")}})
 
     def __post_init__(self):
         if not 0 < self.assignment_overlap <= 1:
@@ -61,7 +67,11 @@ def assess_photo(det: PhotoDetections, cfg: SeverityConfig,
     results = []
     for i, damages in assigned.items():
         part = det.parts[i]
-        area_masks = [d.mask for d in damages
+        mismatches = sorted({d.label for d in damages if cfg.consistency_enabled
+                             and d.label in cfg.plausible_parts
+                             and part.label not in cfg.plausible_parts[d.label]})
+        plausible = [d for d in damages if d.label not in mismatches]
+        area_masks = [d.mask for d in plausible
                       if d.label in cfg.thresholds and d.label not in cfg.always_replace]
         union = (np.logical_or.reduce(area_masks) if area_masks else np.zeros(shape, dtype=bool)) & part.mask
         ratio = float(union.sum() / part.mask.sum())
@@ -69,8 +79,14 @@ def assess_photo(det: PhotoDetections, cfg: SeverityConfig,
         severities = []
         rule_severities = {}
         reasons = ["provisional_area_thresholds", "union_damage_per_part_instance"]
+        if mismatches:
+            reasons.append("damage_part_mismatch")
+            reasons.extend(f"ignored_implausible_damage:{label}" for label in mismatches)
+            # Preserve the earlier spillover diagnostic for existing consumers.
+            reasons.extend(f"ignored_cross_family_damage:{label}" for label in mismatches
+                           if label in cfg.always_replace)
         unknown = part.label not in SUPPORTED_PARTS
-        for label in labels:
+        for label in sorted({d.label for d in plausible}):
             if label in cfg.always_replace:
                 if part.label in cfg.replacement_parts.get(label, []):
                     rule_severities[label] = "n/a"

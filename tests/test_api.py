@@ -86,6 +86,36 @@ def test_create_list_get_pdf_and_private_photo(api):
         assert record.pricing_version == claim["pricing_version"]
 
 
+def test_report_embeds_each_stored_blurred_photo(api, monkeypatch):
+    from backend.app import reports
+
+    client, app = api
+    colors = iter([(20, 80, 120), (130, 40, 70)])
+    # Make redaction unmistakably different from the uploaded random pixels.
+    monkeypatch.setattr(app.state.privacy_filter, "redact",
+                        lambda pixels: np.full_like(pixels, next(colors)))
+    headers = auth(client)
+    claim = submit(client, headers, count=2).json()
+    seen = []
+    original_draw = reports.AnnotatedPhoto.draw
+
+    def record_draw(photo):
+        seen.append((photo.image.getRGBData(), photo.damages))
+        original_draw(photo)
+
+    monkeypatch.setattr(reports.AnnotatedPhoto, "draw", record_draw)
+    response = client.get(f"/api/v1/claims/{claim['id']}/report.pdf", headers=headers)
+    assert response.status_code == 200
+    assert response.content.count(b"/Subtype /Image") == 2
+    assert len(seen) == 2
+    for actual, photo in zip(seen, claim["photos"]):
+        stored = client.get(photo["url"], headers=headers)
+        with Image.open(io.BytesIO(stored.content)) as image:
+            assert actual[0] == image.convert("RGB").tobytes()
+        assert actual[1] == photo["damages"]
+        assert actual[1][0]["polygon"]
+
+
 def test_idempotency_and_conflict(api):
     client, app = api
     headers = auth(client)

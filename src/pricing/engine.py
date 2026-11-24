@@ -120,6 +120,10 @@ def price_claim(parts: list[DamagedPart], car: CarInfo, prices: PriceBook) -> Cl
     if len({p.photo_id for p in parts}) > 1:
         warnings.append("Repeated part labels across photos merged by worst severity; different sides need explicit marking. Multiple instances in one photo remain separate.")
     for part in merge_photos(parts):
+        if "damage_part_mismatch" in part.reasons:
+            ignored = [r.split(":", 1)[1] for r in part.reasons
+                       if r.startswith("ignored_implausible_damage:")]
+            warnings.append(f"{part.part}: damage_part_mismatch; ignored implausible damage: {', '.join(ignored)}.")
         breakdown = {"photo_id": part.photo_id, "part_instance_index": part.part_instance_index,
                      "damage_ratio": part.damage_ratio, "reasons": part.reasons}
         decision = part.decision
