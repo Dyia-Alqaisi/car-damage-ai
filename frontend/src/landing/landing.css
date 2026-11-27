@@ -1,0 +1,143 @@
+/* Landing: fixed WebGL inspection bay. Copy in columns 1-4, car in 5-12 (mirrored in Arabic).
+   Hero, then a 5-scene sticky story, then ivory sections slide over the canvas. */
+.landing { background: var(--ink); color: var(--ivory); color-scheme: dark; overflow-x: clip }
+.landing { --edge: max(var(--gut), calc((100vw - 1240px) / 2 + var(--gut))) }
+.landing .wrap { max-width: 1240px; margin: 0 auto; padding-inline: var(--gut) }
+.landing .eyebrow { color: var(--scan) }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; transition: opacity .4s }
+.l-fallback { position: fixed; inset: 0; display: none; z-index: 0; align-items: center; justify-content: flex-end; padding: 0 6vw }
+.l-fallback svg { width: min(640px, 60vw); height: auto }
+html[dir="rtl"] .l-fallback { justify-content: flex-start }
+.nogl .l-fallback { display: flex }
+.nogl #gl { display: none }
+.l-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(110% 75% at 64% 48%, transparent 45%, rgba(7, 20, 23, .9) 100%) }
+html[dir="rtl"] .l-vignette { background: radial-gradient(110% 75% at 36% 48%, transparent 45%, rgba(7, 20, 23, .9) 100%) }
+
+.l-hero { position: relative; z-index: 2; min-height: 100svh; display: flex; align-items: center }
+.l-copy { width: min(480px, 36vw); display: flex; flex-direction: column }
+.l-hero h1 { font-size: clamp(40px, 5.4vw, 78px); line-height: 1; font-weight: 600; letter-spacing: -.02em; margin-top: 14px }
+html[dir="rtl"] .l-hero h1 { letter-spacing: 0; line-height: 1.18 }
+.l-hero h1 .l { display: block; overflow: hidden; padding-bottom: .06em }
+.l-hero h1 .l span { display: inline-block; transform: translateY(105%); animation: rise .9s var(--ease) forwards }
+.l-hero h1 .l:nth-child(2) span { animation-delay: .1s; color: var(--scan) }
+@keyframes rise { to { transform: none } }
+.l-lead { font-size: clamp(16px, 1.35vw, 18px); color: var(--onink); margin-top: 22px; opacity: 0; animation: fadein .7s var(--ease) .4s forwards }
+@keyframes fadein { to { opacity: 1 } }
+.l-ctas { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; opacity: 0; animation: fadein .7s var(--ease) .55s forwards }
+.l-ctas .btn.ghost { color: var(--ivory); background: rgba(14, 36, 40, .65); box-shadow: inset 0 0 0 1.5px rgba(169, 194, 192, .3) }
+.l-hud { position: absolute; inset-inline-end: var(--edge); bottom: 7vh; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; font-family: var(--f-mono); font-size: 12px; color: var(--onink); opacity: 0; animation: fadein .6s var(--ease) 2.4s forwards }
+html[dir="rtl"] .l-hud { align-items: flex-start; font-family: var(--f-body) }
+.l-hud .r { display: flex; gap: 10px; align-items: center; background: rgba(14, 36, 40, .6); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(79, 216, 206, .18) }
+.l-hud .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--scan) }
+.l-hud .dot.a { background: var(--amber) }
+.l-cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--onink); opacity: 0; animation: fadein .6s var(--ease) 2.6s forwards }
+.l-cue i { width: 22px; height: 34px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--onink); position: relative }
+.l-cue i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; border-radius: 2px; background: var(--scan); transform: translateX(-50%); animation: wheel 1.6s var(--ease) infinite }
+@keyframes wheel { 0% { opacity: 0 } 40% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, 10px) } }
+
+.l-story { position: relative; z-index: 2; height: 320vh }
+.l-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden }
+.l-steps { position: absolute; inset-inline-start: var(--edge); top: 50%; transform: translateY(-50%); width: min(440px, 34vw); display: grid }
+.l-step { grid-area: 1/1; opacity: 0; transform: translateY(16px); transition: opacity .4s var(--ease), transform .4s var(--ease) }
+.l-step.on { opacity: 1; transform: none }
+.l-step .num { font-family: var(--f-mono); font-size: 13px; color: var(--scan); display: flex; align-items: center; gap: 10px }
+.l-step .num::after { content: ""; height: 1px; width: 60px; background: linear-gradient(90deg, var(--scan), transparent) }
+html[dir="rtl"] .l-step .num::after { background: linear-gradient(270deg, var(--scan), transparent) }
+.l-step h2 { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.06; margin-top: 14px }
+.l-step p { color: var(--onink); font-size: 17px; margin-top: 14px }
+.l-rail { position: absolute; inset-inline-start: var(--edge); bottom: 7vh; display: flex; gap: 6px }
+.l-rail { align-items: center }
+.l-rail button { background: none; border: 0; padding: 18px 0; cursor: pointer }
+.l-rail button:hover i { background: rgba(169, 194, 192, .4) }
+.l-railcta { margin-inline-start: 14px }
+.l-rail i { display: block; width: 42px; height: 4px; border-radius: 2px; background: rgba(169, 194, 192, .2); overflow: hidden; position: relative }
+.l-rail i b { position: absolute; inset: 0; background: var(--scan); transform-origin: left; transform: scaleX(0) }
+html[dir="rtl"] .l-rail i b { transform-origin: right }
+.l-finder { position: absolute; inset-inline-end: 6vw; top: 50%; width: min(56vw, 820px); aspect-ratio: 16/9; transform: translateY(-50%) scale(1.06); opacity: 0; transition: opacity .35s, transform .6s var(--ease); pointer-events: none }
+.l-finder.on { opacity: 1; transform: translateY(-50%) }
+.l-finder i { position: absolute; width: 44px; height: 44px; border: 2.5px solid var(--ivory) }
+.l-finder i:nth-child(1) { inset-inline-start: 0; top: 0; border-inline-end: 0; border-bottom: 0; border-start-start-radius: 10px }
+.l-finder i:nth-child(2) { inset-inline-end: 0; top: 0; border-inline-start: 0; border-bottom: 0; border-start-end-radius: 10px }
+.l-finder i:nth-child(3) { inset-inline-start: 0; bottom: 0; border-inline-end: 0; border-top: 0; border-end-start-radius: 10px }
+.l-finder i:nth-child(4) { inset-inline-end: 0; bottom: 0; border-inline-start: 0; border-top: 0; border-end-end-radius: 10px }
+.l-finder .rec { position: absolute; top: -36px; inset-inline-start: 0; font-family: var(--f-mono); font-size: 12px; display: flex; gap: 8px; align-items: center }
+.l-finder .rec::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #FF5E4D }
+.l-finder .shot { position: absolute; bottom: -44px; inset-inline-end: 0; font-size: 13px; background: rgba(14, 36, 40, .75); padding: 6px 12px; border-radius: 999px; opacity: 0; transition: opacity .3s .5s }
+.l-finder.on .shot { opacity: 1 }
+.l-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none }
+.l-flash.go { animation: lflash .45s ease-out }
+@keyframes lflash { 0% { opacity: .5 } 100% { opacity: 0 } }
+svg.l-leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
+svg.l-leader path { fill: none; stroke: var(--amber); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0; transition: opacity .3s }
+svg.l-leader.on path { opacity: .9 }
+.l-pin { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .3s; pointer-events: none }
+.l-pin.on { opacity: 1 }
+.l-pin .n { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--amber); color: var(--ink); font-weight: 700; font-size: 14px; display: grid; place-items: center; box-shadow: 0 0 0 5px rgba(242, 163, 58, .22) }
+.l-pin .tag { position: absolute; left: 24px; top: -62px; white-space: nowrap; background: rgba(7, 20, 23, .82); backdrop-filter: blur(10px); border-radius: 12px; padding: 9px 13px; box-shadow: inset 0 0 0 1px rgba(242, 163, 58, .5); font-size: 14px }
+html[dir="rtl"] .l-pin .tag { left: auto; right: 24px }
+.l-pin .tag small { display: block; color: var(--onink); font-size: 12px }
+.l-card { position: absolute; inset-inline-end: var(--edge); bottom: 10vh; width: min(360px, calc(100% - 48px)); opacity: 0; transform: translateY(14px); transition: opacity .4s var(--ease), transform .4s var(--ease); background: rgba(14, 36, 40, .82); backdrop-filter: blur(14px); border-radius: 22px; padding: 22px; box-shadow: inset 0 0 0 1px rgba(169, 194, 192, .18), 0 30px 80px -30px rgba(0, 0, 0, .8) }
+.l-card.on { opacity: 1; transform: none }
+.l-card .lbl { font-size: 13px; color: var(--onink) }
+.l-card .amt { font-family: var(--f-display); font-size: clamp(32px, 3.4vw, 42px); font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; margin-top: 2px }
+.l-card .note { font-size: 14px; color: var(--amber); margin-top: 2px }
+.l-card .ln { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; font-size: 14px; padding-block: 10px; border-top: 1px solid rgba(169, 194, 192, .15) }
+.l-card .ln:first-of-type { margin-top: 14px }
+.l-card .ln .b { width: 24px; height: 24px; border-radius: 50%; background: var(--amber); color: var(--ink); font-weight: 700; font-size: 12px; display: grid; place-items: center }
+.l-card .ln .b.p { background: rgba(169, 194, 192, .2); color: var(--ivory) }
+.l-card .ln span:last-child { font-family: var(--f-mono); direction: ltr; unicode-bidi: isolate }
+.l-card .demo-chip { margin-top: 12px }
+.l-stamp { background: var(--ivory); color: var(--ink); transform: translateY(14px) rotate(-1.5deg) }
+.l-stamp.on { transform: rotate(-1.5deg) }
+.l-stamp .who2 { display: flex; align-items: center; gap: 10px; font-size: 14px }
+.l-stamp .av { width: 34px; height: 34px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 600; flex: none }
+.l-stamp .mini { font-size: 13px; color: var(--muted) }
+.l-stamp h3 { font-size: 22px; margin-top: 14px }
+.l-stamp .ok { display: inline-flex; margin-top: 12px; padding: 7px 14px; border: 2.5px solid var(--teal); color: var(--teal); border-radius: 10px; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .06em }
+html[dir="rtl"] .l-stamp .ok { letter-spacing: 0 }
+.l-stamp .ex { font-size: 12px; color: var(--muted); margin-top: 10px }
+
+.l-light { position: relative; z-index: 3; background: var(--ivory); color: var(--ink); border-radius: 36px 36px 0 0; box-shadow: 0 -40px 80px -40px rgba(0, 0, 0, .6); color-scheme: light }
+.l-light .eyebrow { color: var(--teal) }
+.l-band { padding-block: 88px }
+.l-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; max-width: 720px }
+.l-head h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.12 }
+.l-head p { color: var(--muted); font-size: 17px }
+.l-values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
+.l-value { background: var(--paper); border: 1px solid var(--line2); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 10px }
+.l-value .ic { width: 48px; height: 48px; border-radius: 14px; background: var(--ink); display: grid; place-items: center; margin-bottom: 6px }
+.l-value h3 { font-size: 20px }
+.l-value p { color: var(--muted); font-size: 15px }
+.l-limits { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: start; margin-top: 64px; padding-top: 56px; border-top: 1px solid var(--line) }
+.l-limits ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px }
+.l-limits li { display: flex; gap: 12px; background: var(--paper); border: 1px solid var(--line2); border-radius: 16px; padding: 16px; font-size: 15px }
+.l-limits li::before { content: "!"; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--amber-soft); color: var(--amber-d); font-weight: 700; display: grid; place-items: center; font-size: 13px }
+.l-cta { background: var(--ink); color: var(--ivory); border-radius: 30px; padding: 44px; margin-top: 64px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; position: relative; overflow: hidden }
+.l-cta h2 { font-size: clamp(26px, 3vw, 38px) }
+.l-cta p { color: var(--onink); margin-top: 8px; max-width: 520px }
+.l-cta::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(79, 216, 206, .16) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent 40%, #000); pointer-events: none }
+html[dir="rtl"] .l-cta::before { mask-image: linear-gradient(270deg, transparent 40%, #000) }
+.l-cta > * { position: relative }
+.l-foot { color: var(--muted); font-size: 13px; padding: 28px 0 36px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+
+@media (max-width: 900px) {
+  .l-copy { width: 100% }
+  .l-hero { align-items: flex-end; padding-bottom: 12vh }
+  .l-hero h1 { font-size: clamp(38px, 11vw, 56px) }
+  .l-steps { top: auto; bottom: 13vh; transform: none; width: calc(100% - 2 * var(--gut)) }
+  .l-card { top: 12vh; bottom: auto }
+  .l-finder { inset-inline-end: 5vw; width: 90vw; top: 34% }
+  .l-hud { display: none }
+  .l-rail { bottom: 4vh }
+  .l-values, .l-limits { grid-template-columns: 1fr }
+  .l-cta { padding: 28px }
+}
+/* calm mode: reduced motion or no WebGL — the story becomes five still panels */
+.calm .l-story { height: auto }
+.calm .l-sticky { position: relative; height: auto; overflow: visible; padding-block: 80px; padding-inline: var(--gut) }
+.calm .l-steps { position: static; transform: none; width: auto; max-width: 620px; display: flex; flex-direction: column; gap: 56px }
+.calm .l-step { opacity: 1; transform: none }
+.calm .l-rail, .calm .l-finder, .calm .l-flash, .calm .l-pin, .calm svg.l-leader, .calm .l-cue { display: none }
+.calm .l-card { position: relative; inset: auto; opacity: 1; transform: none; margin-top: 32px; width: min(360px, 100%) }
+.calm .l-stamp { transform: rotate(-1.5deg) }
+.still *, .still *::before, .still *::after { animation-delay: 0s !important; animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important }

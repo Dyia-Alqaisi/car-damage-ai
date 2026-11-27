@@ -1,6 +1,6 @@
 import type { Session, Role } from './types'
 
-const storageKey = 'motor-claims.session.v1'
+const storageKey = 'muayin.session.v1'
 let session: Session | null = null
 export class ApiError extends Error {
   status: number
@@ -54,4 +54,30 @@ export function errorKey(error: unknown, login = false): string {
   if (!(error instanceof ApiError)) return 'networkError'
   return ({ 401: login ? 'credentials' : 'unauthorized', 403: 'forbidden', 404: 'notFound', 409: 'conflict',
     413: 'fileError', 415: 'fileError', 422: 'validation' } as Record<number, string>)[error.status] || 'serverError'
+}
+
+/** POST a new claim with real upload progress (fetch cannot report upload progress). */
+export function uploadClaim<T>(body: FormData, idempotencyKey: string, onProgress: (fraction: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    const requestToken = session?.token
+    xhr.open('POST', '/api/v1/claims')
+    if (requestToken) xhr.setRequestHeader('Authorization', `Bearer ${requestToken}`)
+    xhr.setRequestHeader('Idempotency-Key', idempotencyKey)
+    xhr.upload.onprogress = event => { if (event.lengthComputable) onProgress(event.loaded / event.total) }
+    xhr.upload.onload = () => onProgress(1)
+    xhr.onerror = () => reject(new Error('network'))
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText) as T) } catch { reject(new ApiError(500)) }
+        return
+      }
+      if (xhr.status === 401 && requestToken && requestToken === session?.token) {
+        saveSession(null)
+        window.dispatchEvent(new Event('session-expired'))
+      }
+      reject(new ApiError(xhr.status))
+    }
+    xhr.send(body)
+  })
 }

@@ -1,6 +1,21 @@
-# Motor Claims frontend (Phase 8, v1)
+# Mu'ayin · مُعاين — frontend (v2)
 
-React 19, Vite and TypeScript. Uses the existing installed dependencies; no package installation is required.
+React 19, Vite, TypeScript and three.js (landing page only, lazy-loaded). Run `npm install` once.
+
+## Screens
+
+| Route | Who | What |
+|---|---|---|
+| `/` | everyone | 3D landing: point-cloud car assembles, scan, damage pin; 5-scene scroll story; "for insurers" and honest limits |
+| `/login` | everyone | sign-in with demo-account quick pick (usernames only; passwords are never shown) |
+| `/claims` | both | customer: "Your claims"; insurer: "Claims queue" with status tiles as filters, photo thumbnails |
+| `/claims/new` | customer | 3-step wizard (photos with shot guide → vehicle → check), then a real upload-progress inspection screen |
+| `/claims/:id` | both | evidence viewer with scan reveal; pin N on the photo = line N of the estimate; insurer decision cards |
+
+Motion rules: the scan only runs while work really happens; reduced-motion users get still screens;
+the landing falls back to a still story if WebGL or three.js is unavailable. Review harness:
+`/?t=3` freezes the landing at 3 s, `&p=0..1` forces the story position, `?lang=ar|en`.
+Screenshots of every screen: `.venv/Scripts/python scripts/ui_shots.py` → `runs/ui_shots/`.
 
 ## Run locally
 

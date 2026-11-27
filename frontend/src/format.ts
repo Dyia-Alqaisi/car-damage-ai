@@ -10,3 +10,8 @@ export function formatDate(value: string) {
   const date = new Date(value)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
+
+/** Fill {name} placeholders in translated text. */
+export function fill(text: string, values: Record<string, string | number>) {
+  return text.replace(/\{(\w+)\}/g, (match, key: string) => key in values ? String(values[key]) : match)
+}

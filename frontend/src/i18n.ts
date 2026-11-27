@@ -1,5 +1,5 @@
 export const en = {
-  brand: 'Motor Claims', tagline: 'Clear steps. Considered decisions.', skip: 'Skip to content',
+  brand: "Mu'ayin", tagline: 'AI car-damage inspection', skip: 'Skip to content',
   login: 'Sign in', username: 'Username', password: 'Password', loginHelp: 'Use the account provided by your administrator.',
   customer: 'Customer', insurer: 'Insurer', logout: 'Sign out', claims: 'Claims', newClaim: 'New claim',
   welcome: 'Your claims, in one place', dashboard: 'Claims dashboard', dashboardHelp: 'Review assessments and record your decision.',
@@ -49,7 +49,7 @@ export const en = {
 } as const
 export type TextKey = keyof typeof en
 export const ar: Record<TextKey, string> = {
-  brand: 'مطالبات المركبات', tagline: 'خطوات واضحة وقرارات مدروسة.', skip: 'انتقل إلى المحتوى',
+  brand: 'مُعاين', tagline: 'معاينة أضرار السيارات بالذكاء الاصطناعي', skip: 'انتقل إلى المحتوى',
   login: 'تسجيل الدخول', username: 'اسم المستخدم', password: 'كلمة المرور', loginHelp: 'استخدم الحساب الذي زودك به مسؤول النظام.',
   customer: 'عميل', insurer: 'شركة التأمين', logout: 'تسجيل الخروج', claims: 'المطالبات', newClaim: 'مطالبة جديدة',
   welcome: 'مطالباتك في مكان واحد', dashboard: 'لوحة المطالبات', dashboardHelp: 'راجع التقييمات وسجل قرارك.',
@@ -98,7 +98,10 @@ export const ar: Record<TextKey, string> = {
   refresh: 'تحديث', count: 'مطالبات', noMatches: 'لا توجد مطالبات بهذه الحالة.', language: 'English',
 }
 export type Language = 'en' | 'ar'
+import { enX, arX } from './copy'
 export function translate(language: Language, key: string): string {
+  const extra: Record<string, string> = language === 'ar' ? arX : enX
+  if (Object.prototype.hasOwnProperty.call(extra, key)) return extra[key]
   const dictionary = language === 'ar' ? ar : en
   return Object.prototype.hasOwnProperty.call(dictionary, key) ? dictionary[key as TextKey] : key
 }
