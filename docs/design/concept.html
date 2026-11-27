@@ -1,0 +1,468 @@
+<title>Mu'ayin Design Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column; dark "inspection bay" hero with the signature scan, then ivory sections: direction, motion, screens, principles. Single deliberate light look + dark hero (explicit colors, no theme switch). */
+:root{
+  --ink:#0E2427; --ink2:#173539; --ivory:#F5F3EE; --paper:#FCFBF8; --line:#DCD8CF;
+  --teal:#0B6E66; --teal-soft:#D3E8E4; --scan:#44D7CC; --amber:#A65F0E; --amber-soft:#F7E6D0;
+  --red:#B23A2E; --muted:#56666A; --onink:#BFD3D1;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+}
+html[dir="rtl"]{ --f-body:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;font-weight:600}
+h3{font-size:19px;font-weight:600}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+html[dir="rtl"] .eyebrow{letter-spacing:0;font-family:var(--f-body);font-weight:600;font-size:13px}
+p{margin:0}
+.muted{color:var(--muted)}
+section.band{padding-block:72px}
+.sec-head{display:flex;flex-direction:column;gap:10px;margin-bottom:32px;max-width:720px}
+
+/* top bar */
+.top{background:var(--ink);color:var(--ivory)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:16px;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--teal);display:grid;place-items:center;position:relative;overflow:hidden}
+.mark span{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;font-size:22px;color:#F5F3EE;line-height:1;margin-top:-4px}
+.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(68,215,204,.7),transparent);transform:translateX(-100%);animation:markscan 3.2s var(--ease) 1.2s infinite}
+@keyframes markscan{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
+.brand b{font-family:var(--f-display);font-size:20px;font-weight:600;letter-spacing:.01em}
+.brand small{display:block;font-size:12px;color:var(--onink)}
+.lang{display:flex;background:var(--ink2);border-radius:999px;padding:4px}
+.lang button{border:0;background:transparent;color:var(--onink);font:600 14px var(--f-body);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.lang button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+.lang button:focus-visible,.btn:focus-visible{outline:3px solid var(--scan);outline-offset:2px}
+
+/* hero: inspection bay */
+.hero{background:var(--ink);color:var(--ivory);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-block:56px 72px}
+.hero h1{font-size:clamp(34px,5.2vw,60px);line-height:1.05;font-weight:600}
+.hero h1 em{font-style:normal;color:var(--scan)}
+.hero .lead{font-size:18px;color:var(--onink);max-width:480px;margin-top:18px}
+.hero .ctas{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;font:600 16px var(--f-body);padding:14px 22px;cursor:pointer;min-height:48px;transition:transform 120ms var(--ease),background 220ms var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--scan);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ivory);box-shadow:inset 0 0 0 1.5px #3E5B5E}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 20%,#1D4044 0%,#0E2427 70%);border-radius:28px;padding:28px 24px 22px;box-shadow:inset 0 0 0 1px #24474B;min-width:0}
+.stage svg{width:100%;height:auto;display:block;overflow:visible}
+.grid-floor{stroke:#24474B;stroke-width:1}
+.car path,.car circle,.car line{fill:none;stroke:#E9EFEE;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.car .win{stroke:#7FA6A3}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.7s var(--ease) .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.beam{fill:url(#beam);opacity:0;animation:beam 1.3s cubic-bezier(.45,0,.2,1) 1.9s forwards}
+@keyframes beam{0%{opacity:0;transform:translateX(-80px)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateX(620px)}}
+.dmg{fill:rgba(178,58,46,.28);stroke:#FF8A7A;stroke-width:2.4;opacity:0;transform-origin:360px 120px;animation:dmg .45s var(--ease) 3.05s forwards,pulse 2.4s ease-in-out 3.6s infinite}
+@keyframes dmg{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{stroke-width:2.4}50%{stroke-width:4}}
+.part{fill:none;stroke:var(--scan);stroke-width:2;stroke-dasharray:6 6;opacity:0;animation:fade .35s var(--ease) 3.2s forwards}
+.pin{opacity:0;animation:pop .3s var(--ease) 3.45s forwards;transform-origin:395px 78px}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes fade{to{opacity:1}}
+.readout{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px;opacity:0;animation:fadeup .5s var(--ease) 3.6s forwards;flex-wrap:wrap}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.readout .label{font-size:13px;color:var(--onink)}
+.readout .amount{font-family:var(--f-display);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.tag.demo{background:#3A2E14;color:#F2C27B}
+.tag.ok{background:var(--teal-soft);color:var(--teal)}
+.tag.warn{background:var(--amber-soft);color:var(--amber)}
+.tag.red{background:#F6DDD9;color:var(--red)}
+.replay{position:absolute;inset-inline-end:16px;top:14px;background:var(--ink2);color:var(--onink);border:0;border-radius:999px;font:500 12px var(--f-body);padding:6px 12px;cursor:pointer}
+
+/* direction */
+.dir{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.sw{border-radius:14px;height:84px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font-size:12px;font-family:var(--f-mono)}
+.sw b{font-family:var(--f-body);font-size:13px}
+.type-sample{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.type-sample .big{font-family:var(--f-display);font-size:40px;line-height:1.1;font-weight:600}
+.type-sample .ar{font-family:"IBM Plex Sans Arabic";font-size:26px;direction:rtl;text-align:start}
+.mini{font-size:13px;color:var(--muted)}
+
+/* motion demos */
+.motion{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mcard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mcard .demo{height:96px;border-radius:14px;background:var(--ivory);position:relative;overflow:hidden;display:grid;place-items:center}
+.mcard code{font-family:var(--f-mono);font-size:12px;color:var(--teal)}
+.d-press{width:120px;height:40px;border-radius:12px;background:var(--teal);animation:press 2.2s var(--ease) infinite}
+@keyframes press{0%,60%,100%{transform:scale(1)}66%{transform:scale(.95)}72%{transform:scale(1)}}
+.d-steps{display:flex;gap:8px}
+.d-steps i{width:34px;height:8px;border-radius:4px;background:var(--line);animation:step 3s var(--ease) infinite}
+.d-steps i:nth-child(2){animation-delay:.5s}.d-steps i:nth-child(3){animation-delay:1s}
+@keyframes step{0%,15%{background:var(--line)}25%,100%{background:var(--teal)}}
+.d-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#E7E3DA 0 1px,transparent 1px 12px)}
+.d-scan::after{content:"";position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,transparent,rgba(68,215,204,.55),transparent);animation:sweep 2.6s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes sweep{0%{inset-inline-start:-60px}60%,100%{inset-inline-start:100%}}
+.d-count{font-family:var(--f-display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+
+/* screens */
+.screens{display:grid;grid-template-columns:repeat(3,1fr) ;gap:22px;align-items:start}
+.phone{background:var(--ink);border-radius:34px;padding:10px;box-shadow:0 24px 60px -30px rgba(14,36,39,.55)}
+.scr{background:var(--ivory);border-radius:26px;overflow:hidden;min-height:520px;display:flex;flex-direction:column}
+.scr-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.scr-top .t{font-family:var(--f-display);font-weight:600;font-size:15px}
+.progress{display:flex;gap:6px;padding:0 16px 10px}
+.progress i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.progress i.on{background:var(--teal)}
+.scr-body{padding:6px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.drop{border:2px dashed #BFC9C5;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--paper)}
+.drop svg{width:44px;height:44px}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px;border:1px solid var(--line)}
+.chk .dot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600}
+.chk .dot.done{background:var(--teal);color:#fff}
+.chk .dot.todo{box-shadow:inset 0 0 0 2px var(--line)}
+.thumbs{display:flex;gap:8px}
+.thumb{width:62px;height:62px;border-radius:12px;background:linear-gradient(135deg,#C9D3D0,#9DB0AC);position:relative;flex:none}
+.thumb::after{content:"✓";position:absolute;inset-inline-end:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;display:grid;place-items:center}
+.sticky{margin-top:auto}
+.sticky .btn{width:100%;background:var(--teal);color:#fff}
+.photo{border-radius:16px;background:linear-gradient(160deg,#2B4A4E,#16302F);position:relative;overflow:hidden;aspect-ratio:4/3;max-width:100%}
+.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.photo .sweep{position:absolute;top:0;bottom:0;width:70px;background:linear-gradient(90deg,transparent,rgba(68,215,204,.55),transparent);animation:sweep 2.6s cubic-bezier(.45,0,.2,1) infinite}
+.stages{display:flex;flex-direction:column;gap:10px}
+.stg{display:flex;align-items:center;gap:10px;font-size:14px}
+.stg .ic{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px}
+.stg.done .ic{background:var(--teal);color:#fff}
+.stg.now .ic{box-shadow:inset 0 0 0 2px var(--teal);position:relative}
+.stg.now .ic::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.stg.next{color:var(--muted)}
+.stg.next .ic{box-shadow:inset 0 0 0 2px var(--line)}
+.est{background:var(--ink);color:var(--ivory);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.est .amount{font-family:var(--f-display);font-size:26px;font-weight:600;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.line{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
+.line .n{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+.line .jod{font-family:var(--f-mono);font-size:12px;direction:ltr;unicode-bidi:isolate}
+.line small{display:block;color:var(--muted)}
+.desk{grid-column:1 / -1;background:var(--ink);border-radius:22px;padding:10px}
+.desk .scr{min-height:0;border-radius:14px}
+.queue{display:grid;grid-template-columns:240px 1fr;min-height:340px}
+.side{background:var(--paper);border-inline-end:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.side .it{padding:9px 12px;border-radius:10px;display:flex;justify-content:space-between}
+.side .it.on{background:var(--teal-soft);color:var(--teal);font-weight:600}
+.main{padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th{text-align:start;font-weight:600;font-size:12px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line)}
+.tbl tr.sel td{background:#EEF5F3}
+.tbl .num{font-family:var(--f-mono);font-size:13px;direction:ltr;unicode-bidi:isolate}
+.sev{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+
+/* principles */
+.princ{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pr{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.pr .k{font-family:var(--f-mono);font-size:12px;color:var(--teal)}
+.approve{background:var(--ink);color:var(--ivory);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:12px}
+.approve p{color:var(--onink);max-width:720px}
+
+@media (max-width:900px){
+  .hero .wrap,.dir{grid-template-columns:1fr}
+  .motion{grid-template-columns:repeat(2,1fr)}
+  .screens{grid-template-columns:1fr;max-width:380px;margin-inline:auto}
+  .princ{grid-template-columns:1fr}
+  .queue{grid-template-columns:1fr}.side{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .draw{stroke-dashoffset:0}.dmg,.part,.pin,.readout{opacity:1}.beam{opacity:0}
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><span>م</span></div>
+      <div><b data-t="brand">Mu'ayin</b><small data-t="brandSub">Design concept · v1 for approval</small></div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="btn-en" aria-pressed="true">English</button>
+      <button id="btn-ar" aria-pressed="false">العربية</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow" data-t="heroEyebrow">AI car-damage inspection · Jordan</p>
+      <h1 data-t="heroTitle">Photograph the damage. <em>Know the cost.</em></h1>
+      <p class="lead" data-t="heroLead">Mu'ayin outlines every damage on your photos, names the part, and gives a repair estimate in dinars — then a person at your insurer confirms it.</p>
+      <div class="ctas">
+        <button class="btn primary" data-t="ctaStart">Start a claim</button>
+        <button class="btn ghost" data-t="ctaInsurer">I work at an insurer</button>
+      </div>
+    </div>
+    <div class="stage" aria-label="Animated example: a car outline is drawn, scanned, and a damaged door is highlighted with an estimate">
+      <button class="replay" id="replay" data-t="replay">Replay</button>
+      <svg viewBox="0 0 600 230" role="img" aria-label="Car outline with a highlighted dent on the rear door">
+        <defs>
+          <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#44D7CC" stop-opacity="0"/><stop offset=".5" stop-color="#44D7CC" stop-opacity=".55"/><stop offset="1" stop-color="#44D7CC" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g class="grid-floor"><line x1="0" y1="194" x2="600" y2="194"/><line x1="0" y1="214" x2="600" y2="214" opacity=".5"/></g>
+        <g class="car" id="car">
+          <path class="draw" d="M30 150 L30 118 Q32 104 58 100 L140 92 L205 56 Q222 46 255 44 L385 44 Q415 46 435 60 L485 92 L545 100 Q568 104 570 122 L570 150 L492 150 A42 42 0 0 0 408 150 L192 150 A42 42 0 0 0 108 150 Z"/>
+          <path class="draw win" d="M215 90 L245 60 Q255 54 270 54 L310 54 L310 90 Z"/>
+          <path class="draw win" d="M322 54 L375 54 Q395 55 410 66 L440 90 L322 90 Z"/>
+          <path class="draw" d="M316 92 L316 148 M442 94 L444 148 M210 92 L206 148"/>
+          <circle class="draw" cx="150" cy="152" r="34"/><circle class="draw" cx="450" cy="152" r="34"/>
+          <circle class="draw win" cx="150" cy="152" r="13"/><circle class="draw win" cx="450" cy="152" r="13"/>
+          <path class="draw" d="M548 108 L562 110 L562 120 L550 120"/>
+        </g>
+        <rect class="part" x="318" y="92" width="124" height="56" rx="6"/>
+        <path class="dmg" d="M336 104 Q352 96 370 103 Q389 110 386 126 Q382 140 362 138 Q340 136 334 122 Z"/>
+        <rect class="beam" x="0" y="20" width="80" height="176" style="transform-box:view-box"/>
+        <g class="pin"><circle cx="395" cy="78" r="13" fill="#B23A2E"/><text x="395" y="83" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="IBM Plex Sans">1</text></g>
+      </svg>
+      <div class="readout">
+        <div>
+          <p class="label" data-t="readLabel">1 · Dent on rear door · moderate → repair</p>
+          <p class="amount" id="amount">JOD 0 – 0</p>
+        </div>
+        <span class="tag demo" data-t="demoTag">DEMO prices</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-t="dirEyebrow">Direction</p>
+      <h2 data-t="dirTitle">Evidence in focus: calm by default, one strong moment</h2>
+      <p class="muted" data-t="dirLead">People open this app after an accident. Everything is quiet and readable, so the moment the AI scans and outlines the damage stands out and builds trust.</p>
+    </div>
+    <div class="dir">
+      <div class="panel">
+        <h3 data-t="palTitle">Palette</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#0E2427;color:#F5F3EE"><b data-t="c1">Ink</b>#0E2427</div>
+          <div class="sw" style="background:#0B6E66;color:#F5F3EE"><b data-t="c2">Trust teal</b>#0B6E66</div>
+          <div class="sw" style="background:#44D7CC;color:#0E2427"><b data-t="c3">Scan</b>#44D7CC</div>
+          <div class="sw" style="background:#F5F3EE;color:#0E2427;box-shadow:inset 0 0 0 1px #DCD8CF"><b data-t="c4">Ivory</b>#F5F3EE</div>
+          <div class="sw" style="background:#B23A2E;color:#fff"><b data-t="c5">Damage</b>#B23A2E</div>
+          <div class="sw" style="background:#A65F0E;color:#fff"><b data-t="c6">Review</b>#A65F0E</div>
+          <div class="sw" style="background:#D3E8E4;color:#0B6E66"><b data-t="c7">Approved</b>#D3E8E4</div>
+          <div class="sw" style="background:#FCFBF8;color:#0E2427;box-shadow:inset 0 0 0 1px #DCD8CF"><b data-t="c8">Card</b>#FCFBF8</div>
+        </div>
+        <p class="mini" style="margin-top:12px" data-t="palNote">Scan cyan appears only during analysis. Damage red is never used for buttons. Every color with meaning also has a word.</p>
+      </div>
+      <div class="panel">
+        <h3 data-t="typeTitle">Type</h3>
+        <div class="type-sample">
+          <p class="big">Mu'ayin · مُعاين</p>
+          <p class="mini">Readex Pro — headings (Latin + Arabic)</p>
+          <p class="ar">قدّرنا الضرر في صورتين: باب خلفي وصدّام أمامي.</p>
+          <p class="mini">IBM Plex Sans Arabic + IBM Plex Sans — body text, both languages share one family</p>
+          <p style="font-family:var(--f-mono);font-size:14px;direction:ltr">JOD 120.00 – 210.00 · CLM-2026-0419</p>
+          <p class="mini">IBM Plex Mono — amounts, claim IDs (always left-to-right)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-t="motEyebrow">Motion language</p>
+      <h2 data-t="motTitle">Fast feedback, honest progress</h2>
+    </div>
+    <div class="motion">
+      <div class="mcard"><div class="demo"><div class="d-press"></div></div><h3 data-t="m1">Press</h3><p class="mini" data-t="m1d">Every tap answers instantly.</p><code>120ms · scale .97</code></div>
+      <div class="mcard"><div class="demo"><div class="d-steps"><i></i><i></i><i></i></div></div><h3 data-t="m2">Steps</h3><p class="mini" data-t="m2d">Claim steps fill in as you go.</p><code>220ms · ease-out</code></div>
+      <div class="mcard"><div class="demo"><div class="d-scan"></div></div><h3 data-t="m3">Scan</h3><p class="mini" data-t="m3d">Only while the AI works; never a fake percentage.</p><code>900ms sweep · once</code></div>
+      <div class="mcard"><div class="demo"><div class="d-count" id="count2">JOD 0</div></div><h3 data-t="m4">Result</h3><p class="mini" data-t="m4d">Outlines draw in, then the estimate counts up.</p><code>350ms outline · 600ms count</code></div>
+    </div>
+    <p class="mini" style="margin-top:14px" data-t="motNote">Reduced-motion setting on the phone: no sweep, no counting — results appear immediately.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-t="scrEyebrow">Key screens</p>
+      <h2 data-t="scrTitle">One clear job per screen</h2>
+    </div>
+    <div class="screens">
+      <!-- 1 upload -->
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="s1t">New claim</span><span class="mini" data-t="s1step">Step 1 of 3</span></div>
+        <div class="progress"><i class="on"></i><i></i><i></i></div>
+        <div class="scr-body">
+          <div class="drop">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#0B6E66" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="36" height="28" rx="6"/><circle cx="24" cy="26" r="7"/><path d="M17 12l3-5h8l3 5"/></svg>
+            <b data-t="s1drop">Take or add photos</b>
+            <span class="mini" data-t="s1dropd">1 to 8 photos · JPG or PNG</span>
+          </div>
+          <div class="thumbs"><div class="thumb"></div><div class="thumb"></div></div>
+          <div class="checklist">
+            <div class="chk"><span class="dot done">✓</span><span data-t="s1c1">Whole car, 2–3 m away</span></div>
+            <div class="chk"><span class="dot done">✓</span><span data-t="s1c2">Close-up of each damage</span></div>
+            <div class="chk"><span class="dot todo"></span><span data-t="s1c3">Optional: other side of the car</span></div>
+          </div>
+          <div class="sticky"><button class="btn" data-t="s1btn">Continue · 2 photos</button></div>
+        </div>
+      </div></div>
+      <!-- 2 analysing -->
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="s2t">Checking your photos</span><span class="mini" data-t="s2step">Step 2 of 3</span></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="scr-body">
+          <div class="photo">
+            <svg viewBox="0 0 300 225"><path d="M20 160 L20 140 Q22 128 40 125 L90 118 L125 92 Q135 86 152 85 L220 85 Q238 86 250 95 L270 118 L282 126 L282 160 Z" fill="none" stroke="#7FA6A3" stroke-width="2"/></svg>
+            <div class="sweep"></div>
+          </div>
+          <div class="stages">
+            <div class="stg done"><span class="ic">✓</span><span data-t="st1">Photos received</span></div>
+            <div class="stg done"><span class="ic">✓</span><span data-t="st2">Photo quality checked</span></div>
+            <div class="stg now"><span class="ic"></span><span data-t="st3">Finding damage and parts…</span></div>
+            <div class="stg next"><span class="ic"></span><span data-t="st4">Preparing your estimate</span></div>
+          </div>
+          <p class="mini" data-t="s2note">Usually 10–30 seconds. You can leave this page; we keep your claim.</p>
+        </div>
+      </div></div>
+      <!-- 3 result -->
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="s3t">Your estimate</span><span class="tag ok" data-t="s3ready">Ready</span></div>
+        <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="scr-body">
+          <div class="photo">
+            <svg viewBox="0 0 300 225"><path d="M20 160 L20 140 Q22 128 40 125 L90 118 L125 92 Q135 86 152 85 L220 85 Q238 86 250 95 L270 118 L282 126 L282 160 Z" fill="none" stroke="#7FA6A3" stroke-width="2"/><path d="M165 120 Q178 112 194 118 Q208 124 204 138 Q199 150 182 148 Q164 146 162 134 Z" fill="rgba(178,58,46,.3)" stroke="#FF8A7A" stroke-width="2.4"/><circle cx="210" cy="108" r="10" fill="#B23A2E"/><text x="210" y="112" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">1</text><path d="M60 140 Q70 136 80 140" fill="none" stroke="#FF8A7A" stroke-width="2.4"/><circle cx="70" cy="126" r="10" fill="#B23A2E"/><text x="70" y="130" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">2</text></svg>
+          </div>
+          <div class="est">
+            <span class="mini" style="color:#BFD3D1" data-t="s3est">Estimated repair</span>
+            <span class="amount">JOD 160 – 245</span>
+            <span><span class="tag demo" data-t="demoTag">DEMO prices</span> <span class="tag warn" data-t="s3review">Awaiting insurer review</span></span>
+          </div>
+          <div class="line"><span class="n">1</span><span><b data-t="l1">Rear door · dent</b><small data-t="l1d">Moderate → repair</small></span><span class="jod">105–150</span></div>
+          <div class="line"><span class="n">2</span><span><b data-t="l2">Front bumper · scratch</b><small data-t="l2d">Minor → repair</small></span><span class="jod">55–95</span></div>
+        </div>
+      </div></div>
+      <!-- 4 insurer desktop -->
+      <div class="desk"><div class="scr">
+        <div class="queue">
+          <div class="side">
+            <div class="brand" style="margin-bottom:10px"><div class="mark" aria-hidden="true"><span>م</span></div><b style="color:var(--ink)">Mu'ayin</b></div>
+            <div class="it on"><span data-t="q1">Needs review</span><span>6</span></div>
+            <div class="it"><span data-t="q2">Expert review</span><span>2</span></div>
+            <div class="it"><span data-t="q3">Approved</span><span>31</span></div>
+            <div class="it"><span data-t="q4">Rejected</span><span>3</span></div>
+          </div>
+          <div class="main">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 data-t="qTitle">Claims to review</h3><span class="tag demo" data-t="demoTag">DEMO prices</span></div>
+            <div class="kpis">
+              <div class="kpi"><b>6</b><span data-t="k1">waiting</span></div>
+              <div class="kpi"><b>3 min</b><span data-t="k2">avg. AI time</span></div>
+              <div class="kpi"><b>2</b><span data-t="k3">need an expert</span></div>
+              <div class="kpi"><b>1</b><span data-t="k4">review signal</span></div>
+            </div>
+            <div class="tbl"><table>
+              <tr><th data-t="h1">Claim</th><th data-t="h2">Car</th><th data-t="h3">Severity</th><th data-t="h4">Estimate (JOD)</th><th data-t="h5">Status</th></tr>
+              <tr class="sel"><td class="num">CLM-0419</td><td>Kia Cerato 2019</td><td><span class="sev" style="background:#A65F0E"></span><span data-t="sev2">Moderate</span></td><td class="num">160–245</td><td><span class="tag warn" data-t="stR">To review</span></td></tr>
+              <tr><td class="num">CLM-0418</td><td>Hyundai Elantra 2018</td><td><span class="sev" style="background:#B23A2E"></span><span data-t="sev3">Severe</span></td><td class="num">—</td><td><span class="tag red" data-t="stE">Expert needed</span></td></tr>
+              <tr><td class="num">CLM-0415</td><td>Toyota Corolla 2020</td><td><span class="sev" style="background:#0B6E66"></span><span data-t="sev1">Minor</span></td><td class="num">55–95</td><td><span class="tag ok" data-t="stA">Approved</span></td></tr>
+            </table></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <p class="mini" style="margin-top:14px" data-t="scrNote">Illustrations only — the real app shows the customer's photos with the AI's outlines. All numbers on this page are examples.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-t="prEyebrow">UX rules we will follow</p>
+      <h2 data-t="prTitle">Built for a stressed person on a phone, and a busy reviewer on a desktop</h2>
+    </div>
+    <div class="princ">
+      <div class="pr"><span class="k">01</span><h3 data-t="p1">One main action per screen</h3><p class="mini" data-t="p1d">A single sticky button tells you what happens next.</p></div>
+      <div class="pr"><span class="k">02</span><h3 data-t="p2">Show, then explain</h3><p class="mini" data-t="p2d">Numbered outlines on the photo match the lines of the estimate.</p></div>
+      <div class="pr"><span class="k">03</span><h3 data-t="p3">Honest progress</h3><p class="mini" data-t="p3d">Real stages from the server, never invented percentages or times.</p></div>
+      <div class="pr"><span class="k">04</span><h3 data-t="p4">A person decides</h3><p class="mini" data-t="p4d">Every estimate says it waits for insurer review; prices say DEMO until real.</p></div>
+      <div class="pr"><span class="k">05</span><h3 data-t="p5">Arabic first-class</h3><p class="mini" data-t="p5d">Layout mirrors; photos, amounts and claim numbers never do.</p></div>
+      <div class="pr"><span class="k">06</span><h3 data-t="p6">Accessible</h3><p class="mini" data-t="p6d">4.5:1 contrast, 44 px touch targets, keyboard, reduced motion.</p></div>
+    </div>
+    <div class="approve" style="margin-top:28px">
+      <h2 data-t="apTitle">What happens after you approve</h2>
+      <p data-t="apText">Claude and Codex rebuild the app in this style: Claude leads design and motion, Codex builds and reviews each screen as a UX critic, then we check every screen in Arabic and English on phone and desktop before deploying.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const T = {
+ ar: {brand:"مُعاين",brandSub:"تصور التصميم · نسخة أولى للموافقة",heroEyebrow:"معاينة أضرار السيارات بالذكاء الاصطناعي · الأردن",
+  heroTitle:"صوّر الضرر. <em>اعرف التكلفة.</em>",heroLead:"يحدد مُعاين كل ضرر على صورك، ويسمّي القطعة المتضررة، ويعطيك تقديراً لتكلفة الإصلاح بالدينار، ثم يؤكده موظف في شركة التأمين.",
+  ctaStart:"ابدأ مطالبة",ctaInsurer:"أعمل في شركة تأمين",replay:"إعادة",readLabel:"١ · انبعاج في الباب الخلفي · متوسط ← إصلاح",demoTag:"أسعار تجريبية",
+  dirEyebrow:"الاتجاه",dirTitle:"الدليل في الواجهة: هدوء دائم ولحظة واحدة قوية",dirLead:"يفتح الناس هذا التطبيق بعد حادث. كل شيء هادئ وسهل القراءة، لذلك تبرز لحظة مسح الصورة وتحديد الضرر وتبني الثقة.",
+  palTitle:"الألوان",c1:"حبري",c2:"أخضر الثقة",c3:"المسح",c4:"عاجي",c5:"الضرر",c6:"مراجعة",c7:"مقبول",c8:"بطاقة",
+  palNote:"لون المسح يظهر فقط أثناء التحليل. الأحمر لا يُستخدم للأزرار. كل لون له معنى يرافقه نص.",typeTitle:"الخطوط",
+  motEyebrow:"لغة الحركة",motTitle:"استجابة سريعة وتقدّم صادق",m1:"الضغط",m1d:"كل لمسة تستجيب فوراً.",m2:"الخطوات",m2d:"تمتلئ خطوات المطالبة كلما تقدمت.",m3:"المسح",m3d:"فقط أثناء عمل الذكاء الاصطناعي، دون نسب وهمية.",m4:"النتيجة",m4d:"تُرسم الحدود ثم يظهر التقدير تدريجياً.",
+  motNote:"عند تفعيل تقليل الحركة في الهاتف: لا مسح ولا عدّ، تظهر النتائج مباشرة.",scrEyebrow:"الشاشات الرئيسية",scrTitle:"مهمة واحدة واضحة لكل شاشة",
+  s1t:"مطالبة جديدة",s1step:"الخطوة ١ من ٣",s1drop:"التقط أو أضف صوراً",s1dropd:"من ١ إلى ٨ صور · JPG أو PNG",s1c1:"السيارة كاملة من بعد ٢–٣ م",s1c2:"صورة قريبة لكل ضرر",s1c3:"اختياري: الجهة الأخرى من السيارة",s1btn:"متابعة · صورتان",
+  s2t:"نفحص صورك",s2step:"الخطوة ٢ من ٣",st1:"استلمنا الصور",st2:"فحصنا جودة الصور",st3:"نحدد الأضرار والقطع…",st4:"نجهّز التقدير",s2note:"عادة من ١٠ إلى ٣٠ ثانية. يمكنك مغادرة الصفحة، مطالبتك محفوظة.",
+  s3t:"تقديرك",s3ready:"جاهز",s3est:"تكلفة الإصلاح التقديرية",s3review:"بانتظار مراجعة شركة التأمين",l1:"الباب الخلفي · انبعاج",l1d:"متوسط ← إصلاح",l2:"الصدّام الأمامي · خدش",l2d:"بسيط ← إصلاح",
+  q1:"بحاجة لمراجعة",q2:"مراجعة خبير",q3:"مقبولة",q4:"مرفوضة",qTitle:"مطالبات للمراجعة",k1:"بالانتظار",k2:"متوسط وقت التحليل",k3:"تحتاج خبيراً",k4:"ملاحظة مراجعة",
+  h1:"المطالبة",h2:"السيارة",h3:"الشدة",h4:"التقدير (دينار)",h5:"الحالة",sev1:"بسيط",sev2:"متوسط",sev3:"شديد",stR:"للمراجعة",stE:"تحتاج خبيراً",stA:"مقبولة",
+  scrNote:"رسومات توضيحية فقط، التطبيق الحقيقي يعرض صور العميل مع حدود الذكاء الاصطناعي. كل الأرقام هنا أمثلة.",
+  prEyebrow:"قواعد تجربة المستخدم",prTitle:"مصمم لشخص متوتر على هاتفه، ولمراجِع مشغول على حاسوبه",
+  p1:"إجراء رئيسي واحد لكل شاشة",p1d:"زر ثابت واحد يوضح الخطوة التالية.",p2:"اعرض ثم اشرح",p2d:"الأرقام على الصورة تطابق بنود التقدير.",p3:"تقدّم صادق",p3d:"مراحل حقيقية من الخادم، دون نسب أو أوقات مختلقة.",
+  p4:"القرار لإنسان",p4d:"كل تقدير ينتظر مراجعة شركة التأمين، والأسعار تجريبية حتى تتوفر الحقيقية.",p5:"العربية أولاً",p5d:"تنعكس الواجهة، أما الصور والمبالغ وأرقام المطالبات فلا.",p6:"سهولة الوصول",p6d:"تباين ٤.٥:١، أزرار ٤٤ بكسل، لوحة المفاتيح، وتقليل الحركة.",
+  apTitle:"ماذا يحدث بعد موافقتك",apText:"يعيد Claude وCodex بناء التطبيق بهذا الأسلوب: يقود Claude التصميم والحركة، ويبني Codex كل شاشة ويراجعها كناقد لتجربة المستخدم، ثم نفحص كل شاشة بالعربية والإنجليزية على الهاتف والحاسوب قبل النشر."}
+};
+const EN = {};
+document.querySelectorAll("[data-t]").forEach(el => EN[el.dataset.t] = el.innerHTML);
+function setLang(l){
+  const ar = l === "ar";
+  document.documentElement.lang = ar ? "ar" : "en";
+  document.documentElement.dir = ar ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(el => { const v = (ar ? T.ar : EN)[el.dataset.t]; if (v !== undefined) el.innerHTML = v; });
+  document.getElementById("btn-ar").setAttribute("aria-pressed", ar);
+  document.getElementById("btn-en").setAttribute("aria-pressed", !ar);
+  try { localStorage.setItem("muayin-lang", l); } catch (e) {}
+}
+document.getElementById("btn-ar").onclick = () => setLang("ar");
+document.getElementById("btn-en").onclick = () => setLang("en");
+try { if (localStorage.getItem("muayin-lang") === "ar") setLang("ar"); } catch (e) {}
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el, lo, hi, delay, dur){
+  if (reduce) { el.textContent = `JOD ${lo} – ${hi}`; return; }
+  el.textContent = "JOD 0 – 0";
+  setTimeout(() => { const t0 = performance.now();
+    const tick = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = `JOD ${Math.round(lo * e)} – ${Math.round(hi * e)}`; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }, delay);
+}
+countUp(document.getElementById("amount"), 105, 150, 3650, 700);
+setInterval(() => countUp(document.getElementById("count2"), 160, 245, 0, 600), 3200);
+countUp(document.getElementById("count2"), 160, 245, 300, 600);
+document.getElementById("replay").onclick = () => {
+  const stage = document.querySelector(".stage");
+  stage.querySelectorAll(".draw,.beam,.dmg,.part,.pin,.readout").forEach(el => { el.style.animation = "none"; void el.getBoundingClientRect(); el.style.animation = ""; });
+  countUp(document.getElementById("amount"), 105, 150, 3650, 700);
+};
+</script>
