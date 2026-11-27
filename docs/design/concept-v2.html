@@ -1,0 +1,605 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mu'ayin Motion Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: fixed WebGL inspection bay. 12-col grid: copy in cols 1-4, car in 5-12 (mirrored in Arabic). Hero, then a 4-scene-per-100vh sticky story, then ivory sections slide over. */
+:root{
+  --ink:#071417; --ink2:#0E2428; --ivory:#F5F3EE; --paper:#FCFBF8; --line:#DCD8CF;
+  --teal:#0B6E66; --teal-soft:#D3E8E4; --scan:#4FD8CE; --amber:#F2A33A; --amber-d:#9A5800; --amber-soft:#F7E6D0;
+  --muted:#56666A; --onink:#A9C2C0;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1); --gut:max(24px,env(safe-area-inset-left,0px));
+  color-scheme:dark;
+}
+html[dir="rtl"]{--f-body:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--ivory);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:hidden}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--scan)}
+html[dir="rtl"] .eyebrow{letter-spacing:0;font-family:var(--f-body);font-weight:600;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;transition:opacity .4s}
+#fallback{position:fixed;inset:0;display:none;z-index:0;align-items:center;justify-content:flex-end;padding:0 6vw}
+#fallback svg{width:min(640px,60vw);height:auto}
+html[dir="rtl"] #fallback{justify-content:flex-start}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(110% 75% at 64% 48%,transparent 45%,rgba(7,20,23,.9) 100%)}
+html[dir="rtl"] .vignette{background:radial-gradient(110% 75% at 36% 48%,transparent 45%,rgba(7,20,23,.9) 100%)}
+
+.top{position:fixed;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-block:18px;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#0F8C82,#0B6E66);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(79,216,206,.35)}
+.mark span{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;font-size:23px;color:#F5F3EE;line-height:1;margin-top:-4px;position:relative;z-index:1}
+.mark::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(79,216,206,.9),transparent);animation:markscan 4s var(--ease) 1s infinite}
+@keyframes markscan{0%{transform:translateX(-160%)}40%,100%{transform:translateX(260%)}}
+.brand b{font-family:var(--f-display);font-size:20px;font-weight:600}
+.brand small{display:block;font-size:12px;color:var(--onink)}
+.lang{display:flex;background:rgba(14,36,40,.8);backdrop-filter:blur(10px);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1px rgba(169,194,192,.15)}
+.lang button{border:0;background:transparent;color:var(--onink);font:600 14px var(--f-body);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px;min-width:44px}
+.lang button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--scan);outline-offset:2px}
+
+/* hero: copy in the first 4 of 12 columns */
+.hero{position:relative;z-index:2;min-height:100svh;display:flex;align-items:center}
+.copy{width:min(470px,36vw);display:flex;flex-direction:column}
+.hero h1{font-size:clamp(40px,5.4vw,78px);line-height:1;font-weight:600;letter-spacing:-.02em}
+html[dir="rtl"] .hero h1{letter-spacing:0;line-height:1.18}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l span{display:inline-block;transform:translateY(105%);animation:rise .9s var(--ease) forwards}
+.hero h1 .l:nth-child(2) span{animation-delay:.1s;color:var(--scan)}
+@keyframes rise{to{transform:none}}
+.lead{font-size:clamp(16px,1.35vw,18px);color:var(--onink);margin-top:22px;opacity:0;animation:fadein .7s var(--ease) .4s forwards}
+@keyframes fadein{to{opacity:1}}
+.ctas{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;opacity:0;animation:fadein .7s var(--ease) .55s forwards}
+.btn{border:0;border-radius:14px;font:600 16px var(--f-body);padding:15px 22px;cursor:pointer;min-height:50px;text-decoration:none;display:inline-flex;align-items:center;transition:transform 140ms var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--scan);color:var(--ink)}
+.btn.ghost{background:rgba(14,36,40,.65);color:var(--ivory);box-shadow:inset 0 0 0 1.5px rgba(169,194,192,.3)}
+.hud{position:absolute;inset-inline-end:max(24px,env(safe-area-inset-right,0px));bottom:7vh;display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-family:var(--f-mono);font-size:12px;color:var(--onink);opacity:0;animation:fadein .6s var(--ease) 2.4s forwards}
+html[dir="rtl"] .hud{align-items:flex-start;font-family:var(--f-body)}
+.hud .row{display:flex;gap:10px;align-items:center;background:rgba(14,36,40,.6);backdrop-filter:blur(8px);padding:8px 12px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(79,216,206,.18)}
+.hud .dot{width:7px;height:7px;border-radius:50%;background:var(--scan)}
+.hud .dot.a{background:var(--amber)}
+.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--onink);opacity:0;animation:fadein .6s var(--ease) 2.6s forwards}
+.cue i{width:22px;height:34px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--onink);position:relative}
+.cue i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:var(--scan);transform:translateX(-50%);animation:wheel 1.6s var(--ease) infinite}
+@keyframes wheel{0%{opacity:0}40%{opacity:1}100%{opacity:0;transform:translate(-50%,10px)}}
+
+/* story: 5 scenes x 80vh */
+.story{position:relative;z-index:2;height:400vh}
+.sticky{position:sticky;top:0;height:100svh;overflow:hidden}
+.steps{position:absolute;inset-inline-start:max(24px,env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);width:min(440px,34vw);display:grid}
+.step{grid-area:1/1;opacity:0;transform:translateY(16px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.step.on{opacity:1;transform:none}
+.step .num{font-family:var(--f-mono);font-size:13px;color:var(--scan);display:flex;align-items:center;gap:10px}
+.step .num::after{content:"";height:1px;width:60px;background:linear-gradient(90deg,var(--scan),transparent)}
+html[dir="rtl"] .step .num::after{background:linear-gradient(270deg,var(--scan),transparent)}
+.step h2{font-size:clamp(30px,3.6vw,50px);line-height:1.06;font-weight:600;margin-top:14px}
+.step p{color:var(--onink);font-size:17px;margin-top:14px}
+.rail{position:absolute;inset-inline-start:max(24px,env(safe-area-inset-left,0px));bottom:7vh;display:flex;gap:6px}
+.rail i{width:42px;height:4px;border-radius:2px;background:rgba(169,194,192,.2);overflow:hidden;position:relative}
+.rail i b{position:absolute;inset:0;background:var(--scan);transform-origin:left;transform:scaleX(0)}
+html[dir="rtl"] .rail i b{transform-origin:right}
+.finder{position:absolute;inset-inline-end:6vw;top:50%;width:min(56vw,820px);aspect-ratio:16/9;transform:translateY(-50%) scale(1.06);opacity:0;transition:opacity .35s,transform .6s var(--ease);pointer-events:none}
+.finder.on{opacity:1;transform:translateY(-50%)}
+.finder i{position:absolute;width:44px;height:44px;border:2.5px solid var(--ivory)}
+.finder i:nth-child(1){inset-inline-start:0;top:0;border-inline-end:0;border-bottom:0;border-start-start-radius:10px}
+.finder i:nth-child(2){inset-inline-end:0;top:0;border-inline-start:0;border-bottom:0;border-start-end-radius:10px}
+.finder i:nth-child(3){inset-inline-start:0;bottom:0;border-inline-end:0;border-top:0;border-end-start-radius:10px}
+.finder i:nth-child(4){inset-inline-end:0;bottom:0;border-inline-start:0;border-top:0;border-end-end-radius:10px}
+.finder .rec{position:absolute;top:-36px;inset-inline-start:0;font-family:var(--f-mono);font-size:12px;display:flex;gap:8px;align-items:center}
+.finder .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF5E4D}
+.finder .shot{position:absolute;bottom:-44px;inset-inline-end:0;font-size:13px;background:rgba(14,36,40,.75);padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .3s .5s}
+.finder.on .shot{opacity:1}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.5}100%{opacity:0}}
+svg.leader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.leader path{fill:none;stroke:var(--amber);stroke-width:1.2;stroke-dasharray:3 4;opacity:0;transition:opacity .3s}
+svg.leader.on path{opacity:.9}
+.pin{position:absolute;left:0;top:0;opacity:0;transition:opacity .3s;pointer-events:none}
+.pin.on{opacity:1}
+.pin .n{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--amber);color:var(--ink);font:700 14px var(--f-body);display:grid;place-items:center;box-shadow:0 0 0 5px rgba(242,163,58,.22)}
+.pin .tag{position:absolute;left:24px;top:-62px;white-space:nowrap;background:rgba(7,20,23,.82);backdrop-filter:blur(10px);border-radius:12px;padding:9px 13px;box-shadow:inset 0 0 0 1px rgba(242,163,58,.5);font-size:14px}
+html[dir="rtl"] .pin .tag{left:auto;right:24px}
+.pin .tag small{display:block;color:var(--onink);font-size:12px}
+.card{position:absolute;inset-inline-end:max(24px,env(safe-area-inset-right,0px));bottom:10vh;width:min(360px,calc(100% - 48px));opacity:0;transform:translateY(14px);transition:opacity .4s var(--ease),transform .4s var(--ease);background:rgba(14,36,40,.82);backdrop-filter:blur(14px);border-radius:22px;padding:22px;box-shadow:inset 0 0 0 1px rgba(169,194,192,.18),0 30px 80px -30px rgba(0,0,0,.8)}
+.card.on{opacity:1;transform:none}
+.card .lbl{font-size:13px;color:var(--onink)}
+.card .amt{font-family:var(--f-display);font-size:clamp(32px,3.4vw,42px);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;margin-top:2px}
+.card .note{font-size:14px;color:var(--amber);margin-top:2px}
+.card .ln{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;font-size:14px;padding-block:10px;border-top:1px solid rgba(169,194,192,.15)}
+.card .ln:first-of-type{margin-top:14px}
+.card .ln .b{width:24px;height:24px;border-radius:50%;background:var(--amber);color:var(--ink);font-weight:700;font-size:12px;display:grid;place-items:center}
+.card .ln .b.p{background:rgba(169,194,192,.2);color:var(--ivory)}
+.card .ln span:last-child{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.chip{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;margin-top:12px;background:#3A2E14;color:#F2C27B}
+.stamp{background:var(--ivory);color:var(--ink);transform:translateY(14px) rotate(-1.5deg)}
+.stamp.on{transform:rotate(-1.5deg)}
+.stamp .who{display:flex;align-items:center;gap:10px;font-size:14px}
+.stamp .av{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.stamp h3{font-size:22px;margin-top:14px}
+.stamp .ok{display:inline-flex;margin-top:12px;padding:7px 14px;border:2.5px solid var(--teal);color:var(--teal);border-radius:10px;font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+html[dir="rtl"] .stamp .ok{letter-spacing:0}
+.stamp .ex{font-size:12px;color:var(--muted);margin-top:10px}
+
+.light{position:relative;z-index:3;background:var(--ivory);color:var(--ink);border-radius:36px 36px 0 0;box-shadow:0 -40px 80px -40px rgba(0,0,0,.6)}
+.band{padding-block:84px}
+.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:36px;max-width:720px}
+.light .eyebrow{color:var(--teal)}
+.light h2{font-size:clamp(28px,3.4vw,42px);line-height:1.12;font-weight:600}
+.light .muted{color:var(--muted)}
+.mini{font-size:13px;color:var(--muted)}
+.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+.phone{background:var(--ink);border-radius:36px;padding:10px;box-shadow:0 30px 70px -35px rgba(7,20,23,.7)}
+.scr{background:var(--ivory);border-radius:28px;overflow:hidden;min-height:540px;display:flex;flex-direction:column;color:var(--ink)}
+.scr-top{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.scr-top .t{font-family:var(--f-display);font-weight:600;font-size:15px}
+.prog{display:flex;gap:6px;padding:0 16px 10px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--teal)}
+.scr-body{padding:6px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.drop{border:2px dashed #BFC9C5;border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--paper)}
+.chk{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px;border:1px solid var(--line)}
+.chk .d{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:600}
+.chk .d.y{background:var(--teal);color:#fff}.chk .d.n{box-shadow:inset 0 0 0 2px var(--line)}
+.cta{margin-top:auto;width:100%;justify-content:center;background:var(--teal);color:#fff}
+.ph{border-radius:16px;background:radial-gradient(120% 100% at 30% 20%,#1E4146,#081A1D);position:relative;overflow:hidden;aspect-ratio:4/3}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph .sw{position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(79,216,206,.5),transparent);animation:sweep 2.6s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes sweep{0%{inset-inline-start:-30%}60%,100%{inset-inline-start:100%}}
+.stg{display:flex;align-items:center;gap:10px;font-size:14px}
+.stg .ic{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px}
+.stg.y .ic{background:var(--teal);color:#fff}
+.stg.now .ic{box-shadow:inset 0 0 0 2px var(--teal)}
+.stg.now .ic::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.stg.nx{color:var(--muted)}.stg.nx .ic{box-shadow:inset 0 0 0 2px var(--line)}
+.est{background:var(--ink);color:var(--ivory);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.est .a{font-family:var(--f-display);font-size:26px;font-weight:600;direction:ltr;unicode-bidi:isolate}
+.li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px}
+.li .n{width:22px;height:22px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font-size:11px;font-weight:700}
+.li .j{font-family:var(--f-mono);font-size:12px;direction:ltr;unicode-bidi:isolate}
+.li small{display:block;color:var(--muted)}
+.princ{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pr{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.pr h3{font-size:18px}
+.end{background:var(--ink);color:var(--ivory);border-radius:28px;padding:36px;margin-top:28px;display:flex;flex-direction:column;gap:12px}
+.end p{color:var(--onink);max-width:760px}
+@media (max-width:900px){
+  .copy{width:100%}
+  .hero{align-items:flex-end;padding-bottom:12vh}
+  .hero h1{font-size:clamp(38px,11vw,56px)}
+  .steps{top:auto;bottom:13vh;transform:none;width:calc(100% - 48px)}
+  .card{top:12vh;bottom:auto}
+  .finder{inset-inline-end:5vw;width:90vw;top:34%}
+  .hud{display:none}
+  .screens,.princ{grid-template-columns:1fr}.screens{max-width:380px;margin-inline:auto}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
+/* calm mode: reduced motion or no WebGL → the story becomes five still panels in normal flow */
+.calm .story{height:auto}
+.calm .sticky{position:relative;height:auto;overflow:visible;padding-block:120px 80px;padding-inline:max(24px,env(safe-area-inset-left,0px))}
+.calm .steps{position:static;transform:none;width:auto;max-width:620px;display:flex;flex-direction:column;gap:56px}
+.calm .step{opacity:1;transform:none}
+.calm .rail,.calm .finder,.calm .flash,.calm .pin,.calm svg.leader,.calm .cue{display:none}
+.calm .card{position:relative;inset:auto;opacity:1;transform:none;margin-top:32px;width:min(360px,100%)}
+.calm .stamp{transform:rotate(-1.5deg)}
+.still *,.still *::before,.still *::after{animation-delay:0s!important;animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+</style>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="fallback" aria-hidden="true"><svg viewBox="0 0 600 230" fill="none" stroke="#7FA6A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 150 L30 118 Q32 104 58 100 L140 92 L205 56 Q222 46 255 44 L385 44 Q415 46 435 60 L485 92 L545 100 Q568 104 570 122 L570 150 L492 150 A42 42 0 0 0 408 150 L192 150 A42 42 0 0 0 108 150 Z"/><circle cx="150" cy="152" r="34"/><circle cx="450" cy="152" r="34"/><path d="M336 104 Q352 96 370 103 Q389 110 386 126 Q382 140 362 138 Q340 136 334 122 Z" stroke="#F2A33A" fill="rgba(242,163,58,.2)"/></svg></div>
+<div class="vignette"></div>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="mark" aria-hidden="true"><span>م</span></div><div><b data-t="brand">Mu'ayin</b><small data-t="sub">Motion concept · v3</small></div></div>
+  <div class="lang" role="group" aria-label="Language / اللغة"><button id="en" aria-pressed="true" lang="en">English</button><button id="ar" aria-pressed="false" lang="ar">العربية</button></div>
+</div></header>
+
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap" style="width:100%"><div class="copy">
+    <p class="eyebrow" data-t="hEy">AI car-damage inspection · Jordan</p>
+    <h1 id="h1"><span class="l"><span data-t="h1a">Photograph the damage.</span></span><span class="l"><span data-t="h1b">Get a repair estimate.</span></span></h1>
+    <p class="lead" data-t="hLead">Mu'ayin identifies visible damage in your photos, names the part and estimates the repair in dinars. A person at your insurer always confirms it.</p>
+    <div class="ctas"><a class="btn primary" href="#story" data-t="c1">See how it works</a><a class="btn ghost" href="#insurers" data-t="c2">For insurers</a></div>
+  </div></div>
+  <div class="hud" aria-hidden="true">
+    <div class="row"><span class="dot"></span><span data-t="hud1">INSPECTION COMPLETE</span></div>
+    <div class="row"><span class="dot a"></span><span data-t="hud2">1 DAMAGE · REAR DOOR · MODERATE</span></div>
+  </div>
+  <div class="cue" aria-hidden="true"><i></i><span data-t="cue">Scroll</span></div>
+</section>
+
+<section class="story" id="story" aria-label="How Mu'ayin works">
+  <div class="sticky">
+    <div class="flash" id="flash"></div>
+    <div class="finder" id="finder"><i></i><i></i><i></i><i></i><span class="rec" dir="ltr">IMG_0419 · 4032×3024</span><span class="shot" data-t="shot">Photo 1 of 2 captured</span></div>
+    <svg class="leader" id="leader" aria-hidden="true"><path id="leadPath" d=""/></svg>
+    <div class="pin" id="pin" aria-hidden="true"><div class="n">1</div><div class="tag"><b data-t="pinT">Dent · rear door</b><small data-t="pinS">≈18% of the door (illustration) · moderate</small></div></div>
+    <div class="steps">
+      <div class="step"><p class="num">01 / 05</p><h2 data-t="s1">Photograph the car</h2><p data-t="s1d">The app guides you: the whole car first, then a close-up of each damage.</p></div>
+      <div class="step"><p class="num">02 / 05</p><h2 data-t="s2">The AI inspects the photo</h2><p data-t="s2d">A damage model and a car-part model read every photo together.</p></div>
+      <div class="step"><p class="num">03 / 05</p><h2 data-t="s3">Damage, measured on the part</h2><p data-t="s3d">Each damage is outlined, numbered and matched to the part it sits on, with how much of the part it covers.</p></div>
+      <div class="step"><p class="num">04 / 05</p><h2 data-t="s4">Repair or replace, in dinars</h2><p data-t="s4d">Clear rules turn size and type into a decision and a price range. Number 1 on the car is line 1 of the estimate.</p></div>
+      <div class="step"><p class="num">05 / 05</p><h2 data-t="s5">A person makes the call</h2><p data-t="s5d">Your insurer reviews the evidence and approves, rejects or asks an expert.</p></div>
+    </div>
+    <div class="rail" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="card" id="estimate">
+      <p class="lbl" data-t="eL">Illustrative estimate</p>
+      <p class="amt">JOD 160 – 245</p>
+      <p class="note" data-t="eN">Subject to insurer review</p>
+      <div class="ln" id="line1"><span class="b">1</span><span data-t="e1">Rear door · dent · repair</span><span>105 – 150</span></div>
+      <div class="ln"><span class="b p">+</span><span data-t="e2">Paint · one panel</span><span>55 – 95</span></div>
+      <span class="chip" data-t="demo">DEMO prices</span>
+    </div>
+    <div class="card stamp" id="stamp">
+      <div class="who"><span class="av">R</span><span><b data-t="rv">Rania · Claims reviewer</b><br><span class="mini" data-t="rvs">Reviewed 2 photos and the estimate</span></span></div>
+      <h3 data-t="rvT">Claim CLM-0419 approved</h3>
+      <span class="ok" data-t="rvOk">Approved</span>
+      <p class="ex" data-t="rvEx">Example of an insurer decision</p>
+    </div>
+  </div>
+</section>
+
+<main class="light" id="insurers">
+  <section class="band"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow" data-t="scE">Inside the app</p><h2 data-t="scT">Calm screens around one strong moment</h2><p class="muted" data-t="scL">The 3D inspection is the brand moment. The app itself stays quiet and fast: one job per screen, honest progress, numbers you can trace.</p></div>
+    <div class="screens">
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="p1t">New claim</span><span class="mini" data-t="p1s">Step 1 of 3</span></div>
+        <div class="prog"><i class="on"></i><i></i><i></i></div>
+        <div class="scr-body">
+          <div class="drop"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#0B6E66" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="12" width="36" height="28" rx="6"/><circle cx="24" cy="26" r="7"/><path d="M17 12l3-5h8l3 5"/></svg><b data-t="p1d">Take or add photos</b><span class="mini" data-t="p1dd">1 to 8 photos</span></div>
+          <div class="chk"><span class="d y">✓</span><span data-t="k1">Whole car, 2–3 m away</span></div>
+          <div class="chk"><span class="d y">✓</span><span data-t="k2">Close-up of each damage</span></div>
+          <div class="chk"><span class="d n"></span><span data-t="k3">Optional: other side</span></div>
+          <button class="btn cta" data-t="p1b">Continue · 2 photos</button>
+        </div></div></div>
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="p2t">Checking your photos</span><span class="mini" data-t="p2s">Step 2 of 3</span></div>
+        <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="scr-body">
+          <div class="ph"><svg viewBox="0 0 300 225" aria-hidden="true"><path d="M24 160 L24 138 Q26 126 44 123 L92 117 L126 92 Q136 86 152 85 L220 85 Q238 86 250 95 L272 117 L284 125 L284 160 Z" fill="none" stroke="#7FA6A3" stroke-width="2"/><circle cx="84" cy="162" r="18" fill="none" stroke="#7FA6A3" stroke-width="2"/><circle cx="232" cy="162" r="18" fill="none" stroke="#7FA6A3" stroke-width="2"/></svg><div class="sw"></div></div>
+          <div class="stg y"><span class="ic">✓</span><span data-t="g1">Photos received</span></div>
+          <div class="stg y"><span class="ic">✓</span><span data-t="g2">Photo quality checked</span></div>
+          <div class="stg now"><span class="ic"></span><span data-t="g3">Finding damage and parts…</span></div>
+          <div class="stg nx"><span class="ic"></span><span data-t="g4">Preparing your estimate</span></div>
+          <p class="mini" data-t="p2n">Usually 10–30 seconds. Your claim is saved.</p>
+        </div></div></div>
+      <div class="phone"><div class="scr">
+        <div class="scr-top"><span class="t" data-t="p3t">Your estimate</span><span class="mini" style="color:var(--teal);font-weight:600" data-t="p3r">Ready</span></div>
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="scr-body">
+          <div class="ph"><svg viewBox="0 0 300 225" aria-hidden="true"><path d="M24 160 L24 138 Q26 126 44 123 L92 117 L126 92 Q136 86 152 85 L220 85 Q238 86 250 95 L272 117 L284 125 L284 160 Z" fill="none" stroke="#7FA6A3" stroke-width="2"/><path d="M160 118 Q174 110 190 116 Q205 122 201 136 Q196 148 178 146 Q160 144 158 132 Z" fill="rgba(242,163,58,.22)" stroke="#F2A33A" stroke-width="2"/><circle cx="207" cy="106" r="11" fill="#F2A33A"/><text x="207" y="110" text-anchor="middle" font-size="12" fill="#071417" font-weight="700">1</text></svg></div>
+          <div class="est"><span class="mini" style="color:#A9C2C0" data-t="eL">Illustrative estimate</span><span class="a">JOD 160 – 245</span><span class="mini" style="color:#F2A33A" data-t="eN">Subject to insurer review</span></div>
+          <div class="li"><span class="n">1</span><span><b data-t="l1">Rear door · dent</b><small data-t="l1d">Moderate → repair</small></span><span class="j">105–150</span></div>
+          <div class="li"><span class="n" style="background:#DCD8CF">+</span><span><b data-t="l2">Paint · one panel</b><small data-t="l2d">Needed after repair</small></span><span class="j">55–95</span></div>
+        </div></div></div>
+    </div>
+    <p class="mini" style="margin-top:16px" data-t="ill">Drawings only. The real app shows the customer's own photos with the AI's outlines; all numbers here are examples.</p>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="sec-head"><p class="eyebrow" data-t="prE">Rules behind the motion</p><h2 data-t="prT">Motion that explains, never decorates</h2></div>
+    <div class="princ">
+      <div class="pr"><h3 data-t="r1">The scan means work is happening</h3><p class="mini" data-t="r1d">It only runs while the AI really works. No fake progress bars or invented times.</p></div>
+      <div class="pr"><h3 data-t="r2">Numbers on the photo match the bill</h3><p class="mini" data-t="r2d">Pin 1 on the car is line 1 of the estimate, in both languages.</p></div>
+      <div class="pr"><h3 data-t="r3">Calm for stressed people</h3><p class="mini" data-t="r3d">Big 3D motion lives on the welcome page; forms and results stay still and fast. Reduced-motion users get no movement at all.</p></div>
+    </div>
+    <div class="end"><h2 data-t="enT">Judged by Codex, built by both</h2><p data-t="enP">Codex scored v2 and listed eight fixes; this v3 applies them. After your approval, Claude and Codex rebuild the real app in this style and check every screen in Arabic and English.</p></div>
+  </div></section>
+</main>
+
+<script>
+// if the 3D library cannot load (offline, blocked CDN), fall back to the still story after 5 s
+setTimeout(function () { if (!window.__muayin3d) { document.documentElement.classList.add("calm");
+  var c = document.getElementById("gl"); if (c) c.style.display = "none"; var f = document.getElementById("fallback"); if (f) f.style.display = "flex"; } }, 5000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
+
+/* ---------------- i18n ---------------- */
+const AR = {brand:"مُعاين",sub:"تصور الحركة · نسخة ٣",hEy:"معاينة أضرار السيارات بالذكاء الاصطناعي · الأردن",h1a:"صوّر الضرر.",h1b:"واحصل على تقدير للإصلاح.",
+ hLead:"يحدد مُعاين الأضرار الظاهرة في صورك، ويسمّي القطعة المتضررة، ويقدّر تكلفة الإصلاح بالدينار. ويؤكد ذلك دائماً موظف في شركة التأمين.",c1:"شاهد كيف يعمل",c2:"لشركات التأمين",
+ hud1:"اكتملت المعاينة",hud2:"ضرر واحد · الباب الخلفي · متوسط",cue:"مرّر",shot:"التُقطت الصورة ١ من ٢",pinT:"انبعاج · الباب الخلفي",pinS:"≈١٨٪ من الباب (توضيح) · متوسط",
+ s1:"صوّر السيارة",s1d:"يرشدك التطبيق: السيارة كاملة أولاً، ثم صورة قريبة لكل ضرر.",s2:"الذكاء الاصطناعي يفحص الصورة",s2d:"نموذج للأضرار ونموذج لقطع السيارة يقرآن كل صورة معاً.",
+ s3:"الضرر مقاس على القطعة",s3d:"يُحدَّد كل ضرر ويُرقَّم ويُربط بالقطعة التي عليها، مع نسبة ما يغطيه منها.",s4:"إصلاح أم تبديل، بالدينار",s4d:"قواعد واضحة تحوّل حجم الضرر ونوعه إلى قرار ونطاق سعر. الرقم ١ على السيارة هو البند ١ في التقدير.",
+ s5:"القرار لإنسان",s5d:"تراجع شركة التأمين الأدلة وتوافق أو ترفض أو تطلب خبيراً.",eL:"تقدير توضيحي",eN:"خاضع لمراجعة شركة التأمين",e1:"الباب الخلفي · انبعاج · إصلاح",e2:"دهان · قطعة واحدة",demo:"أسعار تجريبية",
+ rv:"رانيا · مراجِعة المطالبات",rvs:"راجعت صورتين والتقدير",rvT:"تمت الموافقة على المطالبة CLM-0419",rvOk:"تمت الموافقة",rvEx:"مثال على قرار شركة التأمين",
+ scE:"داخل التطبيق",scT:"شاشات هادئة حول لحظة واحدة قوية",scL:"المعاينة ثلاثية الأبعاد هي لحظة الهوية. أما التطبيق فهادئ وسريع: مهمة واحدة لكل شاشة، وتقدّم صادق، وأرقام يمكن تتبعها.",
+ p1t:"مطالبة جديدة",p1s:"الخطوة ١ من ٣",p1d:"التقط أو أضف صوراً",p1dd:"من ١ إلى ٨ صور",k1:"السيارة كاملة من بعد ٢–٣ م",k2:"صورة قريبة لكل ضرر",k3:"اختياري: الجهة الأخرى",p1b:"متابعة · صورتان",
+ p2t:"نفحص صورك",p2s:"الخطوة ٢ من ٣",g1:"استلمنا الصور",g2:"فحصنا جودة الصور",g3:"نحدد الأضرار والقطع…",g4:"نجهّز التقدير",p2n:"عادة من ١٠ إلى ٣٠ ثانية. مطالبتك محفوظة.",
+ p3t:"تقديرك",p3r:"جاهز",l1:"الباب الخلفي · انبعاج",l1d:"متوسط ← إصلاح",l2:"دهان · قطعة واحدة",l2d:"مطلوب بعد الإصلاح",ill:"رسومات توضيحية فقط. التطبيق الحقيقي يعرض صور العميل نفسه مع حدود الذكاء الاصطناعي، وكل الأرقام هنا أمثلة.",
+ prE:"قواعد الحركة",prT:"حركة تشرح ولا تزيّن",r1:"المسح يعني أن العمل جارٍ",r1d:"يعمل فقط أثناء عمل الذكاء الاصطناعي فعلاً. لا أشرطة تقدم وهمية ولا أوقات مختلقة.",
+ r2:"أرقام الصورة تطابق الفاتورة",r2d:"الرقم ١ على السيارة هو البند ١ في التقدير، باللغتين.",r3:"هدوء لأشخاص متوترين",r3d:"الحركة ثلاثية الأبعاد في صفحة الترحيب فقط، والنماذج والنتائج ثابتة وسريعة. من يفعّل تقليل الحركة لا يرى أي حركة.",
+ enT:"حكَم عليه Codex وبناه الاثنان",enP:"قيّم Codex النسخة الثانية وحدد ثمانية إصلاحات، وهذه النسخة الثالثة تطبقها. بعد موافقتك يعيد Claude وCodex بناء التطبيق الحقيقي بهذا الأسلوب ويفحصان كل شاشة بالعربية والإنجليزية."};
+const EN = {}; document.querySelectorAll("[data-t]").forEach(e => EN[e.dataset.t] = e.textContent);
+function setLang(l){ const ar = l === "ar"; document.documentElement.lang = ar ? "ar" : "en"; document.documentElement.dir = ar ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(e => { const v = (ar ? AR : EN)[e.dataset.t]; if (v) e.textContent = v; });
+  document.getElementById("story").setAttribute("aria-label", ar ? "كيف يعمل مُعاين" : "How Mu'ayin works");
+  document.getElementById("ar").setAttribute("aria-pressed", ar); document.getElementById("en").setAttribute("aria-pressed", !ar);
+  try { localStorage.setItem("muayin-lang", l); } catch (e) {} }
+document.getElementById("ar").onclick = () => setLang("ar"); document.getElementById("en").onclick = () => setLang("en");
+const Q = new URLSearchParams(location.search);
+try { if (Q.get("lang") === "ar" || (!Q.has("lang") && localStorage.getItem("muayin-lang") === "ar")) setLang("ar"); } catch (e) {}
+
+/* ---------------- renderer ---------------- */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const small = innerWidth < 700;
+const canvas = document.getElementById("gl");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); if (!renderer.getContext()) throw 0; }
+catch (e) { canvas.style.display = "none"; document.getElementById("fallback").style.display = "flex"; document.documentElement.classList.add("calm"); throw e; }
+window.__muayin3d = true;
+if (reduce) document.documentElement.classList.add("calm");
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+renderer.setClearColor(0x071417, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+let seed = 20261127; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+/* ---------------- parametric car body ----------------
+   Side profile (roof line) + plan-view taper + cabin tumblehome give a real sedan form.
+   x: length (-2.28 front-rear), y: up, z: width. Front of the car is +x. */
+const profile = new THREE.SplineCurve([[-2.28,.5],[-2.24,.72],[-2.05,.82],[-1.55,.86],[-1.18,.93],[-.92,1.16],[-.62,1.36],[-.2,1.42],[.35,1.41],[.62,1.33],[.92,1.12],[1.16,.93],[1.6,.85],[2.02,.79],[2.24,.67],[2.3,.5]].map(p => new THREE.Vector2(...p)));
+const PTS = profile.getSpacedPoints(600);
+const roofY = x => { let i = PTS.findIndex(p => p.x >= x); if (i <= 0) return PTS[Math.max(0, i)].y; const a = PTS[i - 1], b = PTS[i]; return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); };
+const Y0 = .22, XMIN = -2.28, XMAX = 2.3;
+const belt = x => Math.min(roofY(x), .9 + .02 * x);
+const halfW = x => { const t = Math.max(0, (Math.abs(x) - 1.5) / .8); return .88 * (1 - .34 * t * t); };
+const WHEELS = [1.36, -1.36], WR = .47, WY = .3;
+// section perimeter: lower side (0..a) → greenhouse side → roof → other greenhouse → other lower side → floor
+function surf(u, v, out, opt = {}) {
+  const x = XMIN + u * (XMAX - XMIN), w = halfW(x), yb = belt(x), yt = Math.max(roofY(x), yb), cab = yt - yb > .05;
+  const wr = cab ? w * .72 : w, L1 = yb - Y0, L2 = cab ? Math.hypot(w - wr, yt - yb) : 0, L3 = 2 * wr, L4 = 2 * w;
+  const P = 2 * L1 + 2 * L2 + L3 + L4; let d = v * P, y, z, part;
+  if (d < L1) { z = w; y = Y0 + d; part = 0; }
+  else if ((d -= L1) < L2) { const f = d / L2; z = w + (wr - w) * f; y = yb + (yt - yb) * f; part = 1; }
+  else if ((d -= L2) < L3) { z = wr - d; y = yt; part = 2; }
+  else if ((d -= L3) < L2) { const f = d / L2; z = -wr - (w - wr) * f; y = yt - (yt - yb) * f; part = 1; }
+  else if ((d -= L2) < L1) { z = -w; y = yb - d; part = 0; }
+  else { d -= L1; z = -w + d; y = Y0; part = 3; }
+  // rounded shoulders: pull the belt edge in slightly
+  if (part === 0 && y > yb - .06) z *= 1 - .05 * (y - (yb - .06)) / .06;
+  // wheel arches: push panel up to the arch
+  if (part === 0 || part === 3) for (const wx of WHEELS) { const dx = x - wx; if (Math.abs(dx) < WR) { const top = WY + Math.sqrt(WR * WR - dx * dx); if (y < top) { if (opt.cut) { out.cut = true; } y = top; } } }
+  out.set(x, y, z); out.part = part; out.cab = cab; return out;
+}
+// depth-only occluder so the far side of the point cloud is hidden
+const occGeo = new ParametricGeometry((u, v, t) => { surf(u, v, t); t.multiplyScalar(.975); t.y += .01; }, 220, 64);
+const occluder = new THREE.Mesh(occGeo, new THREE.MeshBasicMaterial({ colorWrite: false })); occluder.renderOrder = -1; scene.add(occluder);
+
+/* ---------------- points ---------------- */
+const N_BODY = small ? 22000 : 42000, N_WHEEL = small ? 1300 : 2200; // ~half are hidden by the occluder
+const total = N_BODY + 4 * N_WHEEL;
+const pos = new Float32Array(total * 3), start = new Float32Array(total * 3), seedA = new Float32Array(total), kind = new Float32Array(total), side = new Float32Array(total);
+const v3 = new THREE.Vector3(); let k = 0;
+function push(x, y, z, kd) { pos.set([x, y, z], k * 3); const a = rnd() * Math.PI * 2, r = 4.5 + rnd() * 6, h = (rnd() - .3) * 4.5;
+  start.set([Math.cos(a) * r, h, Math.sin(a) * r], k * 3); seedA[k] = rnd(); kind[k] = kd; side[k] = z > .3 ? 1 : 0; k++; }
+while (k < N_BODY) {
+  // ends: front/rear faces
+  if (rnd() < .07) { const front = rnd() < .5, x = front ? XMAX - .02 : XMIN + .02, w = halfW(x), y = Y0 + rnd() * (roofY(x) - Y0); push(x, y, (rnd() * 2 - 1) * w, 0); continue; }
+  const o = {}; Object.setPrototypeOf(o, THREE.Vector3.prototype); o.x = o.y = o.z = 0;
+  surf(rnd(), rnd(), o, { cut: true }); if (o.cut || o.part === 3) continue;
+  const x = o.x, glass = (o.part === 1 && x > -.86 && x < .96) || (o.part === 2 && ((x > .58 && x < 1.14) || (x > -1.16 && x < -.6)));
+  push(o.x, o.y, o.z, glass ? 1 : 0);
+}
+for (const wx of WHEELS) for (const wz of [.78, -.78]) for (let i = 0; i < N_WHEEL; i++) {
+  const a = rnd() * Math.PI * 2, t = rnd(); let r, dz;
+  if (t < .55) { r = .37; dz = (rnd() - .5) * .24; }                 // tread
+  else if (t < .8) { r = .22 + rnd() * .15; dz = Math.sign(wz) * .12; } // sidewall
+  else { r = rnd() * .22; dz = Math.sign(wz) * .13; const sp = Math.round(a / (Math.PI * 2 / 5)) * (Math.PI * 2 / 5); if (Math.abs(a - sp) > .12 && r > .07) continue; } // 5 spokes
+  push(wx + Math.cos(a) * r, WY + Math.sin(a) * r, wz + dz, 2);
+}
+const count = k;
+const geo = new THREE.BufferGeometry();
+geo.setAttribute("position", new THREE.BufferAttribute(pos.subarray(0, count * 3), 3));
+geo.setAttribute("aStart", new THREE.BufferAttribute(start.subarray(0, count * 3), 3));
+geo.setAttribute("aSeed", new THREE.BufferAttribute(seedA.subarray(0, count), 1));
+geo.setAttribute("aKind", new THREE.BufferAttribute(kind.subarray(0, count), 1));
+
+/* damage: irregular blob on the near rear door, defined in door-plane (x,y) */
+const DC = new THREE.Vector2(-.36, .6), DR = .21;
+const blobR = a => DR * (1 + .18 * Math.sin(3 * a + .4) + .1 * Math.sin(5 * a + 1.3) + .06 * Math.sin(7 * a + 2.1));
+const DMG3 = new THREE.Vector3(DC.x, DC.y, halfW(DC.x) + .02);
+const U = { uTime: { value: 0 }, uAssemble: { value: reduce ? 1 : 0 }, uScan: { value: -3.2 }, uDetect: { value: 0 }, uPulse: { value: 0 },
+  uDoor: { value: 0 }, uPixel: { value: renderer.getPixelRatio() }, uDC: { value: DC }, uDR: { value: DR } };
+const mat = new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
+  vertexShader: `
+    attribute vec3 aStart; attribute float aSeed; attribute float aKind;
+    uniform float uTime,uAssemble,uScan,uDetect,uPulse,uDoor,uPixel,uDR; uniform vec2 uDC;
+    varying vec3 vCol; varying float vA;
+    float blob(float a){ return uDR*(1.0+0.18*sin(3.0*a+0.4)+0.1*sin(5.0*a+1.3)+0.06*sin(7.0*a+2.1)); }
+    void main(){
+      float d = clamp(uAssemble*1.6 - aSeed*0.6, 0.0, 1.0); d = d*d*(3.0-2.0*d);
+      vec3 sw = aStart; float ang = (1.0-d)*2.6*(0.5+aSeed);
+      sw.xz = mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*sw.xz;
+      vec3 p = mix(sw, position, d);
+      float sd = p.x - uScan;
+      float line = exp(-pow(sd*7.0,2.0));
+      float scanned = 1.0 - smoothstep(-0.03, 0.03, sd);
+      // damage mask on the near side panel
+      vec2 q = position.xy - uDC; float r = length(q), a = atan(q.y,q.x);
+      float near = step(0.55, position.z) * step(aKind, 0.5);
+      float inside = near * (1.0 - smoothstep(blob(a)-0.012, blob(a)+0.012, r)) * uDetect;
+      float rim = near * (1.0 - smoothstep(0.0, 0.022, abs(r - blob(a)))) * uDetect;
+      float door = uDoor * near * step(-0.93, position.x) * step(position.x, 0.21) * step(0.25, position.y) * step(position.y, 0.9);
+      vec3 base = mix(vec3(0.30,0.40,0.41), vec3(0.80,0.92,0.90), scanned);
+      if (aKind > 0.5 && aKind < 1.5) base = mix(base, vec3(0.16,0.42,0.50), 0.7);
+      if (aKind > 1.5) base *= 0.6;
+      vec3 c = mix(base, vec3(0.31,0.85,0.81), door*0.25);
+      c = mix(c, vec3(0.42,1.0,0.95), line);
+      c = mix(c, vec3(0.95,0.64,0.23), inside*0.55);
+      c = mix(c, vec3(1.0,0.72,0.3), rim);
+      vCol = c;
+      vA = (0.4 + 0.6*d) * (0.6 + 0.4*scanned) + line*0.55 + rim*(0.9 + uPulse) + inside*0.3 + door*0.3;
+      vec4 mv = modelViewMatrix*vec4(p,1.0);
+      gl_Position = projectionMatrix*mv;
+      gl_PointSize = uPixel*(1.8 + line*2.6 + rim*(1.4 + 2.0*uPulse))*(7.0/-mv.z);
+    }`,
+  fragmentShader: `varying vec3 vCol; varying float vA;
+    void main(){ vec2 c = gl_PointCoord-0.5; float r = length(c); if (r > 0.5) discard;
+      gl_FragColor = vec4(vCol, vA*(1.0 - smoothstep(0.0, 0.5, r))); }`
+});
+scene.add(new THREE.Points(geo, mat));
+/* continuous damage contour (amber), drawn on the near door surface */
+const contourPts = []; for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2, r = blobR(a), x = DC.x + Math.cos(a) * r, y = DC.y + Math.sin(a) * r; contourPts.push(new THREE.Vector3(x, y, halfW(x) + .012)); }
+const contourMat = new THREE.LineBasicMaterial({ color: 0xF2A33A, transparent: true, opacity: 0, depthWrite: false });
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(contourPts), contourMat));
+
+/* blueprint seams: doors, belt line, arches, glass frame, lamps (1px, lit by the scan) */
+const segs = [];
+const add = (a, b) => segs.push(a.x, a.y, a.z, b.x, b.y, b.z);
+const poly = (arr) => { for (let i = 0; i < arr.length - 1; i++) add(arr[i], arr[i + 1]); };
+for (const sgn of [1, -1]) {
+  const zs = x => sgn * (halfW(x) + .006);
+  for (const dx of [-.93, .21, 1.1]) poly([new THREE.Vector3(dx, Y0 + .04, zs(dx)), new THREE.Vector3(dx, belt(dx) - .01, zs(dx))]);
+  const beltL = []; for (let x = -1.55; x <= 1.3; x += .05) beltL.push(new THREE.Vector3(x, belt(x), zs(x) * .97)); poly(beltL);
+  const roofL = []; for (let x = -.88; x <= .95; x += .04) roofL.push(new THREE.Vector3(x, roofY(x) - .005, sgn * halfW(x) * .72)); poly(roofL);
+  for (const wx of WHEELS) { const arc = []; for (let a = 0; a <= Math.PI; a += Math.PI / 32) arc.push(new THREE.Vector3(wx + Math.cos(a) * WR, WY + Math.sin(a) * WR, zs(wx + Math.cos(a) * WR))); poly(arc); }
+  poly([new THREE.Vector3(2.2, .62, sgn * .52), new THREE.Vector3(2.12, .74, sgn * .66), new THREE.Vector3(1.95, .78, sgn * .74)]);
+  poly([new THREE.Vector3(-2.2, .66, sgn * .5), new THREE.Vector3(-2.12, .8, sgn * .62)]);
+}
+for (const hx of [1.16, -1.18]) poly([new THREE.Vector3(hx, roofY(hx) + .005, -halfW(hx) * .95), new THREE.Vector3(hx, roofY(hx) + .005, halfW(hx) * .95)]);
+const seamGeo = new THREE.BufferGeometry(); seamGeo.setAttribute("position", new THREE.Float32BufferAttribute(segs, 3));
+const seamMat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `uniform float uScan; varying float vS; varying float vL;
+    void main(){ float sd = position.x - uScan; vS = 1.0 - smoothstep(-0.03, 0.03, sd); vL = exp(-pow(sd*6.0,2.0));
+      gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform float uAssemble; varying float vS; varying float vL;
+    void main(){ vec3 c = mix(vec3(0.2,0.42,0.43), vec3(0.6,0.96,0.92), vS); c = mix(c, vec3(0.7,1.0,0.97), vL);
+      gl_FragColor = vec4(c, (0.25 + 0.65*vS + vL)*smoothstep(0.65, 1.0, uAssemble)); }` });
+scene.add(new THREE.LineSegments(seamGeo, seamMat));
+
+/* floor: radial dot grid + two calibration rings */
+const FN = small ? 5000 : 8000, fp = new Float32Array(FN * 3);
+for (let i = 0; i < FN; i++) { const r = Math.sqrt(rnd()) * 9, a = rnd() * Math.PI * 2; fp.set([Math.cos(a) * r, -.08, Math.sin(a) * r], i * 3); }
+const floorGeo = new THREE.BufferGeometry(); floorGeo.setAttribute("position", new THREE.BufferAttribute(fp, 3));
+scene.add(new THREE.Points(floorGeo, new THREE.PointsMaterial({ color: 0x1f5254, size: .02, transparent: true, opacity: .7, depthWrite: false })));
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x4fd8ce, transparent: true, opacity: .32 });
+const ring = new THREE.Mesh(new THREE.RingGeometry(2.8, 2.82, 180).rotateX(-Math.PI / 2).translate(0, -.07, 0), ringMat); scene.add(ring);
+const ring2 = new THREE.Mesh(new THREE.RingGeometry(3.7, 3.71, 180).rotateX(-Math.PI / 2).translate(0, -.07, 0), ringMat.clone()); ring2.material.opacity = .1; scene.add(ring2);
+/* scan plane */
+const scanMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uOn: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `varying vec2 vUv; uniform float uOn;
+    void main(){ float e = smoothstep(0.0,0.15,vUv.y)*(1.0-smoothstep(0.75,1.0,vUv.y))*smoothstep(0.0,0.1,vUv.x)*(1.0-smoothstep(0.9,1.0,vUv.x));
+      gl_FragColor = vec4(0.31,0.85,0.81, 0.2*e*(0.75+0.25*sin(vUv.y*140.0))*uOn); }` });
+const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2), scanMat); scanPlane.rotation.y = Math.PI / 2; scanPlane.position.y = .72; scene.add(scanPlane);
+
+/* ---------------- camera choreography ---------------- */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const CAMS = [ // [position, look-at] per story scene
+  [V(5.6, 1.45, 3.9), V(0, .62, 0)],
+  [V(.4, 2.0, 6.6), V(0, .62, 0)],
+  [V(1.2, 1.25, 4.9), V(-.3, .6, .4)],
+  [V(1.2, 1.1, 4.1), V(-.35, .6, .85)],
+  [V(5.4, 3.1, 6.3), V(0, .45, 0)],
+];
+const HERO = [V(4.9, 1.75, 5.6), V(.15, .6, 0)];
+const look = HERO[1].clone(); camera.position.copy(HERO[0]);
+
+const story = document.getElementById("story");
+const steps = [...document.querySelectorAll(".step")], bars = [...document.querySelectorAll(".rail b")];
+const finder = document.getElementById("finder"), flash = document.getElementById("flash"), pin = document.getElementById("pin");
+const est = document.getElementById("estimate"), stamp = document.getElementById("stamp");
+const leader = document.getElementById("leader"), leadPath = document.getElementById("leadPath"), line1 = document.getElementById("line1");
+const clamp01 = x => Math.max(0, Math.min(1, x)), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const storyP = () => { const r = story.getBoundingClientRect(); return clamp01(-r.top / (r.height - innerHeight)); };
+const FT = Q.get("t"), FP = Q.get("p");
+let lastStage = -2, flashed = false, detectT = -1, shift = 0;
+// two 800ms pulses after detection, then settle
+const pulseAt = (now) => detectT < 0 || reduce ? 0 : (() => { const e = now - detectT; return e > 1.6 ? 0 : Math.abs(Math.sin(e / .8 * Math.PI)); })();
+
+function setStage(i) {
+  if (i === lastStage || reduce) return; lastStage = i;
+  steps.forEach((s, j) => { s.classList.toggle("on", j === i); s.setAttribute("aria-hidden", String(j !== i)); });
+  est.setAttribute("aria-hidden", String(i !== 3)); stamp.setAttribute("aria-hidden", String(i !== 4));
+  finder.classList.toggle("on", i === 0);
+  if (i === 0 && !flashed && !reduce) { flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go"); flashed = true; }
+  est.classList.toggle("on", i === 3); stamp.classList.toggle("on", i === 4);
+}
+
+function frame(dt, t) {
+  U.uTime.value = t;
+  const p = FP !== null ? +FP : storyP(), inStory = p > .001;
+  const sc = Math.min(1, scrollY / innerHeight);
+  const camGoal = new THREE.Vector3(), lookGoal = new THREE.Vector3();
+  let stage = -1;
+  if (!inStory) {
+    // intro: assemble 1.2s → scan 0.8s → detect 0.3s; then a calm ±3° sway over 12s
+    U.uAssemble.value = reduce ? 1 : Math.min(1, t / 1.2);
+    const s = reduce ? 1 : clamp01((t - 1.2) / .8);
+    U.uScan.value = -3.2 + 6.4 * ease(s); scanMat.uniforms.uOn.value = s > 0 && s < 1 ? 1 : 0;
+    const det = reduce ? 1 : clamp01((t - 2.0) / .3); if (det > 0 && detectT < 0) detectT = t;
+    U.uDetect.value = det; U.uDoor.value = 0;
+    const sway = reduce ? 0 : .052 * Math.sin(t * 2 * Math.PI / 12);
+    camGoal.copy(HERO[0]).applyAxisAngle(V(0, 1, 0), sway); camGoal.y += sc * .5; lookGoal.copy(HERO[1]);
+  } else {
+    U.uAssemble.value = 1;
+    const seg = p * 5; stage = Math.min(4, Math.floor(seg)); const f = seg - stage;
+    const a = CAMS[stage], b = CAMS[Math.min(4, stage + 1)];
+    const m = reduce ? 0 : ease(clamp01((f - .65) / .35)); // 65% hold, 35% move
+    camGoal.copy(a[0]).lerp(b[0], m); lookGoal.copy(a[1]).lerp(b[1], m);
+    const s = clamp01((p - .22) / .16);
+    U.uScan.value = -3.2 + 6.4 * ease(s); scanMat.uniforms.uOn.value = s > .01 && s < .99 ? 1 : 0;
+    const det = clamp01((p - .4) / .03); if (det > 0 && detectT < 0) detectT = t; if (det === 0) detectT = -1;
+    U.uDetect.value = det; U.uDoor.value = clamp01((p - .42) / .04) * (1 - clamp01((p - .78) / .06));
+    setStage(stage);
+    bars.forEach((bb, j) => bb.style.transform = `scaleX(${clamp01(seg - j)})`);
+  }
+  if (!inStory) setStage(-1);
+  U.uPulse.value = pulseAt(t);
+  contourMat.opacity = U.uDetect.value * (.75 + .25 * U.uPulse.value);
+  scanPlane.position.x = U.uScan.value;
+  if (!reduce) { ring.rotation.y = t * .05; ring2.rotation.y = -t * .03; }
+  const k1 = reduce || FT !== null ? 1 : 1 - Math.exp(-3.4 * dt);
+  camera.position.lerp(camGoal, k1); look.lerp(lookGoal, k1); camera.lookAt(look);
+  // keep the car in columns 5-12 (mirrored in Arabic); centred on phones
+  const rtl = document.documentElement.dir === "rtl", wide = innerWidth > 900;
+  let sg = wide ? (stage === 3 ? .24 : .19) : 0; if (rtl) sg = -sg;
+  shift += (sg - shift) * k1;
+  // phones: lift the car into the top half, copy sits in the bottom half
+  const vy = wide ? 0 : innerHeight * (stage >= 0 ? .2 : .22);
+  camera.setViewOffset(innerWidth, innerHeight, -innerWidth * shift, vy, innerWidth, innerHeight);
+  // pin 1 + leader to estimate line 1
+  const sp = DMG3.clone().project(camera), px = (sp.x * .5 + .5) * innerWidth, py = (-sp.y * .5 + .5) * innerHeight;
+  pin.style.transform = `translate(${px}px, ${py}px)`;
+  const showPin = inStory ? p > .41 && p < .79 : U.uDetect.value > .9 && sc < .5;
+  pin.classList.toggle("on", showPin);
+  const showLead = stage === 3;
+  leader.classList.toggle("on", showLead);
+  if (showLead) { const r = line1.getBoundingClientRect(), tx = rtl ? r.right - 4 : r.left + 4, ty = r.top + r.height / 2;
+    leadPath.setAttribute("d", `M${px} ${py} C ${(px + tx) / 2} ${py}, ${(px + tx) / 2} ${ty}, ${tx} ${ty}`); }
+  canvas.style.opacity = FP !== null ? "1" : String(1 - clamp01((scrollY - story.offsetTop - story.offsetHeight + innerHeight * .6) / (innerHeight * .5)));
+  renderer.render(scene, camera);
+}
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 48 : 34; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+if (FT !== null) {
+  document.documentElement.classList.add("still");
+  if (FP !== null) { document.querySelector(".sticky").style.cssText = "position:fixed;inset:0;width:100%;height:100%"; document.querySelector(".hero").style.visibility = "hidden"; }
+  for (let i = 0; i < 3; i++) frame(1 / 30, +FT);
+} else {
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), .05);
+    // stop drawing when the scene is covered or the tab is hidden
+    if (document.hidden || canvas.style.opacity === "0") return;
+    frame(dt, clock.elapsedTime);
+  });
+  addEventListener("scroll", () => { if (canvas.style.opacity === "0" && scrollY < story.offsetTop + story.offsetHeight) canvas.style.opacity = "1"; }, { passive: true });
+}
+</script>
