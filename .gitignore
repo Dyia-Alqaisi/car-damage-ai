@@ -35,3 +35,6 @@ frontend/dist/
 deploy/.space_credentials.json
 deploy/frontend_dist/
 frontend/output/
+
+# backend default storage (photos + claims database) - never commit
+/storage/
