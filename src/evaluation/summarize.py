@@ -55,10 +55,28 @@ def cnn_section() -> list[str]:
     for c, r in t["per_class"].items():
         lines.append(f"| {c} | {r['auc']:.3f} | {r['f1@0.5']:.3f} | {r['positives']} |")
     g = t["gate"]
-    lines += ["", f"**Gate (damaged vs clean):** AUC {g['auc']:.3f}. With the threshold chosen on test for 95% recall "
-              f"({g['threshold_95_recall']:.2f}): recall {g['recall']:.2f}, false alarms on clean photos {g['false_alarm_rate']:.2f} "
+    lines += ["", f"**Gate (damaged vs clean):** AUC {g['auc']:.3f}. At the threshold chosen on **val** for 95% recall "
+              f"({g['threshold_95_recall']:.2f}): test recall {g['recall']:.2f}, false alarms on clean photos {g['false_alarm_rate']:.2f} "
               f"({g['n_damaged']} damaged / {g['n_clean']} clean). The production threshold comes from **val** "
               f"({v['gate']['threshold_95_recall']:.2f}).", ""]
+    return lines
+
+
+def choice_section() -> list[str]:
+    p = RUNS / "damage_val_compare.json"
+    if not p.exists():
+        return []
+    v = json.load(open(p))
+    lines = ["### Choosing the damage model (validation only)", "",
+             "| run | size | val mask mAP50 | val mask mAP50-95 | crack | ms/image (RTX 5080) |", "|---|---|---|---|---|---|"]
+    for j, r in v.items():
+        lines.append(f"| {j} | {r['imgsz']} | {r['mask_map50']:.3f} | {r['mask_map50_95']:.3f} | "
+                     f"{r['per_class_mask_map50_95']['crack']:.3f} | {r['ms_per_image']} |")
+    lines += ["", "**Decision:** YOLO26 @640. Rule: if two runs differ by < 0.01 val mask mAP50-95 (noise level), pick the faster one. "
+              "1024 was +0.007 better overall, equal on cracks (the reason it was tried), and 2.7x slower — which matters on a free CPU server. "
+              "Test (below) was computed after this decision; there 1024 is ~0.02 better, so 640 vs 1024 should be re-decided on a fresh "
+              "validation set (Jordanian photos), not on test. Caveat: the 640 run also used mask_ratio=4 (vs 2), so it is not a pure size test. "
+              "YOLO26 beats YOLO11 at the same size (val 0.590 vs 0.551).", ""]
     return lines
 
 
@@ -68,9 +86,10 @@ def main():
              "Model selection used **val** only; **test** was evaluated once per model. "
              "CarDD split = our frozen stratified split (not the official one).", "",
              *cnn_section(),
-             *yolo_section("damage", "M2 damage segmenter, YOLO26m-seg @1024"),
+             *choice_section(),
+             *yolo_section("damage_640", "M2 damage segmenter (PRODUCTION), YOLO26m-seg @640"),
              *yolo_section("parts", "M3 part segmenter, YOLO26m-seg @640"),
-             *yolo_section("damage_640", "Ablation: damage YOLO26m-seg @640"),
+             *yolo_section("damage", "Ablation: damage YOLO26m-seg @1024"),
              *yolo_section("damage_y11", "Ablation: damage YOLO11m-seg @1024")]
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(OUT.read_text(encoding="utf-8"))

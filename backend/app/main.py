@@ -192,7 +192,9 @@ def create_app(settings: Settings | None = None, assessor: Assessor | None = Non
         no_parts = any(not any(p.confidence >= .4 for p in det.parts) for det in detections)
         if no_parts:
             signals.append({"code": "no_reliable_car_part", "message": "A photo has no car part at confidence >= 0.4; manual review required."})
-        status = "expert_review" if no_parts or any(l.decision == "expert_review" for l in estimate.lines) else "submitted"
+        status = "expert_review" if no_parts or any(
+            l.decision == "expert_review" or l.needs_expert_confirmation for l in estimate.lines
+        ) else "submitted"
         claim_id = str(uuid4())
         created = datetime.now(timezone.utc)
         photo_payloads = []

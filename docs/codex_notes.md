@@ -115,3 +115,7 @@ the OS memory location is outside this task's writable scope.
   `git diff --check` passed. No packages installed; no commits. Claude's folders
   and concurrent report/labelling work were left untouched. OS memory decisions
   remain here because boot is blocked and its memory path is outside write scope.
+
+- 2026-11-27: Mixed photo decisions retain the worst priced decision/range; review reasons set `needs_expert_confirmation` and a warning.
+- API stores the optional flag; PDF labels priced lines needing confirmation, and flagged claims retain expert-review status.
+- Regression coverage includes photo order, review-only lines, API persistence and PDF output; full requested suite: 139 passed (existing SECRET_KEY warning).

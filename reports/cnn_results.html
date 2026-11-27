@@ -1,0 +1,131 @@
+<title>CNN Photo Check Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: single reading column, chart cards stacked, summary first then detail */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5d6878; --line:#dde2ea;
+  --accent:#2f6fd6; --accent2:#e08a1e; --good:#1f9d61; --warn:#c7501f;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --fg:#e6eaf0; --muted:#9aa5b5; --line:#2c3440;
+  --accent:#6ea2ff; --accent2:#f2a54a; --good:#46c98a; --warn:#ff8a5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --fg:#e6eaf0; --muted:#9aa5b5; --line:#2c3440;
+  --accent:#6ea2ff; --accent2:#f2a54a; --good:#46c98a; --warn:#ff8a5c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:1.9rem} h2{font-size:1.25rem}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-family:var(--display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.85rem}
+section{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font-family:var(--body);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.note{border-left:3px solid var(--accent);padding:8px 14px;background:var(--panel);border-radius:0 8px 8px 0}
+.note.warn{border-color:var(--accent2)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+code{font-family:var(--mono);font-size:.85em}
+</style>
+
+<main>
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1>CNN Photo Check Results</h1>
+    <p class="lede">EfficientNet-B0 (model M1) answers six yes/no questions for each photo. These are its results from <code>runs/cnn/</code>, shown as charts. <code>best.pt</code> isn't shown because it holds the model's weights, not results.</p>
+  </header>
+
+  <section>
+    <h2>Summary (test set: photos the model never saw)</h2>
+    <div class="tiles">
+      <div class="tile"><b>0.961</b><span>Mean AUC over the 6 damage types (1.0 = perfect, 0.5 = guessing)</span></div>
+      <div class="tile"><b>95.4%</b><span>Damaged photos caught by the "any damage?" gate</span></div>
+      <div class="tile"><b>0%</b><span>Clean photos wrongly flagged (0 of 159)</span></div>
+      <div class="tile"><b>Epoch 20</b><span>Best epoch, saved as best.pt</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>1 · Training history <span style="font-weight:500;color:var(--muted);font-size:.9rem">(history.csv)</span></h2>
+    <div class="card"><svg id="hist" viewBox="0 0 800 320" role="img" aria-label="Training loss and validation AUC per epoch"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Validation mean AUC (left axis)</span><span><i style="background:var(--good)"></i>Validation gate AUC (left axis)</span><span><i style="background:var(--accent2)"></i>Training loss (right axis)</span></div>
+    </div>
+    <p class="note"><b>How to read it.</b> Epochs 1–3 train only the new head, and AUC sits around 0.92. At epoch 4 the backbone is unfrozen and AUC jumps to 0.97: fine-tuning the whole network is what made the difference. After about epoch 10 the loss flattens and AUC stops improving much, so 25 epochs was enough.</p>
+  </section>
+
+  <section>
+    <h2>2 · Each damage type <span style="font-weight:500;color:var(--muted);font-size:.9rem">(val_metrics.json, test_metrics.json)</span></h2>
+    <div class="card"><svg id="cls" viewBox="0 0 800 300" role="img" aria-label="AUC and F1 per damage class on the test set"></svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>AUC (test)</span><span><i style="background:var(--accent2)"></i>F1 at threshold 0.5 (test)</span></div>
+    </div>
+    <div class="card"><table id="tbl"></table></div>
+    <p class="note warn"><b>What stands out.</b> <b>Crack</b> is the weakest type (AUC 0.90, F1 0.68): cracks are thin and look like scratches. <b>Flat tyre</b> has a high AUC but lower F1, because it has only 21 test photos and the 0.5 cut-off doesn't suit it. Glass and lamp are easy because they're visually distinctive.</p>
+  </section>
+
+  <section>
+    <h2>3 · Shortcut test <span style="font-weight:500;color:var(--muted);font-size:.9rem">(shortcut_test.json)</span></h2>
+    <p>The question: is the model really looking at damage, or did it learn a cheat? The "clean" training examples are zoomed-in crops and photos from a different dataset, so the model might be learning "zoomed in" or "different camera" instead of damage. The test compares damage crops and clean crops at the <b>same zoom</b>.</p>
+    <div class="card"><svg id="sc" viewBox="0 0 800 210" role="img" aria-label="AUC in the shortcut test"></svg></div>
+    <div class="card"><svg id="ms" viewBox="0 0 800 210" role="img" aria-label="Average damage score by kind of image"></svg></div>
+    <p class="note"><b>Verdict.</b> At the same zoom the AUC falls from 0.998 to 0.937. So part of the near-perfect gate score comes from zoom and dataset style, but 0.937 is still far above guessing (0.5): the model really does see damage. Damage crops average a score of 0.80, while clean crops and intact cars average about 0.34.</p>
+  </section>
+</main>
+
+<script>
+const H=[[1,1.0322,.9143,.9435],[2,.8965,.9177,.9472],[3,.8744,.9201,.9495],[4,.7764,.9673,.9948],[5,.6810,.9660,.9993],[6,.6301,.9657,.9979],[7,.5991,.9596,.9995],[8,.5765,.9632,.9994],[9,.5566,.9652,.9998],[10,.5416,.9682,.9980],[11,.5391,.9691,.9992],[12,.5279,.9664,.9999],[13,.5267,.9636,.9991],[14,.5164,.9587,.9998],[15,.5155,.9653,.9962],[16,.5125,.9682,.9964],[17,.5122,.9686,.9965],[18,.5074,.9663,.9965],[19,.5067,.9675,.9963],[20,.5068,.9703,.9963],[21,.5049,.9694,.9965],[22,.5040,.9702,.9964],[23,.5052,.9698,.9962],[24,.5047,.9701,.9962],[25,.5046,.9702,.9963]];
+const C=[["dent",.9680,.8584,.9527,.8526,125],["scratch",.9652,.8919,.9643,.8562,146],["crack",.9246,.6988,.8978,.68,45],["glass_shatter",.9983,.9677,.9995,.9670,45],["lamp_broken",.9670,.8302,.9710,.8182,51],["tire_flat",.9988,.8077,.9834,.7755,21]];
+const NS="http://www.w3.org/2000/svg";
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+const grid="var(--line)";
+
+// 1. history
+(function(){const s=document.getElementById("hist"),L=56,R=744,T=16,B=280;
+ const x=e=>L+(e-1)/24*(R-L), yA=v=>B-(v-.9)/.1*(B-T), yL=v=>B-(v-.4)/.7*(B-T);
+ for(const v of [.9,.92,.94,.96,.98,1]){el(s,"line",{x1:L,x2:R,y1:yA(v),y2:yA(v),stroke:grid});el(s,"text",{x:L-8,y:yA(v)+4,"text-anchor":"end"},v.toFixed(2))}
+ for(const v of [.4,.6,.8,1.0])el(s,"text",{x:R+8,y:yL(v)+4},v.toFixed(1));
+ for(const e of [1,5,10,15,20,25])el(s,"text",{x:x(e),y:B+20,"text-anchor":"middle"},"ep "+e);
+ el(s,"rect",{x:L,y:T,width:x(3.5)-L,height:B-T,fill:"var(--accent2)","fill-opacity":.08});
+ el(s,"text",{x:x(2),y:T+14,"text-anchor":"middle"},"head only");
+ const line=(i,f,c,w)=>el(s,"polyline",{points:H.map(r=>x(r[0])+","+f(r[i])).join(" "),fill:"none",stroke:c,"stroke-width":w});
+ line(1,yL,"var(--accent2)",2);line(3,yA,"var(--good)",2);line(2,yA,"var(--accent)",2.5);
+ el(s,"circle",{cx:x(20),cy:yA(.9703),r:5,fill:"var(--accent)"});
+ el(s,"text",{x:x(20),y:yA(.9703)-10,"text-anchor":"middle",style:"fill:var(--fg);font-weight:600"},"best 0.970");
+})();
+
+// 2. per-class bars (test)
+(function(){const s=document.getElementById("cls"),L=48,R=780,T=12,B=250,bw=(R-L)/C.length;
+ const y=v=>B-v*(B-T);
+ for(const v of [0,.25,.5,.75,1]){el(s,"line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:grid});el(s,"text",{x:L-8,y:y(v)+4,"text-anchor":"end"},v.toFixed(2))}
+ C.forEach((c,i)=>{const cx=L+i*bw+bw/2,w=bw*.3;
+  el(s,"rect",{x:cx-w-2,y:y(c[3]),width:w,height:B-y(c[3]),fill:"var(--accent)",rx:2});
+  el(s,"rect",{x:cx+2,y:y(c[4]),width:w,height:B-y(c[4]),fill:"var(--accent2)",rx:2});
+  el(s,"text",{x:cx-w/2-2,y:y(c[3])-4,"text-anchor":"middle"},c[3].toFixed(2));
+  el(s,"text",{x:cx+w/2+2,y:y(c[4])-4,"text-anchor":"middle"},c[4].toFixed(2));
+  el(s,"text",{x:cx,y:B+18,"text-anchor":"middle",style:"fill:var(--fg)"},c[0].replace("_"," "));
+  el(s,"text",{x:cx,y:B+34,"text-anchor":"middle"},c[5]+" photos");});
+ const t=document.getElementById("tbl");
+ t.innerHTML="<tr><th>Damage</th><th>AUC val</th><th>AUC test</th><th>F1 val</th><th>F1 test</th><th>Test photos with it</th></tr>"+
+  C.map(c=>`<tr><td>${c[0].replace("_"," ")}</td><td>${c[1].toFixed(3)}</td><td>${c[3].toFixed(3)}</td><td>${c[2].toFixed(3)}</td><td>${c[4].toFixed(3)}</td><td>${c[5]}</td></tr>`).join("");
+})();
+
+// 3. horizontal bars
+function hbars(id,rows,max,fmt,ref){const s=document.getElementById(id),L=290,R=740,T=10,rh=44;
+ const x=v=>L+v/max*(R-L);
+ if(ref!=null){el(s,"line",{x1:x(ref),x2:x(ref),y1:T,y2:T+rows.length*rh,stroke:"var(--muted)","stroke-dasharray":"4 4"});el(s,"text",{x:x(ref)+4,y:T+rows.length*rh+16},"0.5 = guessing")}
+ rows.forEach((r,i)=>{const y=T+i*rh;
+  el(s,"text",{x:L-10,y:y+22,"text-anchor":"end",style:"fill:var(--fg)"},r[0]);
+  el(s,"rect",{x:L,y:y+8,width:x(r[1])-L,height:22,fill:r[2],rx:3});
+  el(s,"text",{x:x(r[1])+6,y:y+24,style:"fill:var(--fg);font-weight:600"},fmt(r[1]));});}
+hbars("sc",[["Full photos vs all clean (easy)",.9981,"var(--good)"],["Full photos vs intact cars",.9982,"var(--good)"],["Same zoom: damage vs clean crops",.937,"var(--accent)"]],1,v=>"AUC "+v.toFixed(3),.5);
+hbars("ms",[["Full damaged photos",.977,"var(--warn)"],["Damage crops",.799,"var(--warn)"],["Clean crops (CarDD)",.341,"var(--good)"],["Intact cars (car parts)",.337,"var(--good)"]],1,v=>"avg score "+v.toFixed(2));
+</script>

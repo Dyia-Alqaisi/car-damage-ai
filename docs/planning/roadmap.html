@@ -1,0 +1,652 @@
+<title>Car Damage AI Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column, stacked visual blocks — journey → architecture → timeline → phase cards → screens → finish line */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#18212e; --muted:#5b6676; --line:#d9dee6;
+  --steel:#2c4a6e; --steel-soft:#e3eaf3; --amber:#d9822b; --amber-soft:#fbeedd;
+  --ok:#2f8a5b; --ok-soft:#e2f3ea; --risk:#c2413b; --risk-soft:#f8e3e2;
+  --c-data:#3b7bbf; --c-model:#8a5cc2; --c-back:#2f8a5b; --c-front:#d9822b; --c-ship:#c2413b; --c-setup:#6b7685;
+  --f-head:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-ar:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151c; --surface:#18202a; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3542;
+  --steel:#8fb3dc; --steel-soft:#1d2b3c; --amber:#f0a050; --amber-soft:#33261a;
+  --ok:#5cc28b; --ok-soft:#173026; --risk:#ec7a74; --risk-soft:#3a1f1e;
+  --c-data:#6aa5e3; --c-model:#b48ce6; --c-back:#5cc28b; --c-front:#f0a050; --c-ship:#ec7a74; --c-setup:#9aa6b5;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151c; --surface:#18202a; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3542;
+  --steel:#8fb3dc; --steel-soft:#1d2b3c; --amber:#f0a050; --amber-soft:#33261a;
+  --ok:#5cc28b; --ok-soft:#173026; --risk:#ec7a74; --risk-soft:#3a1f1e;
+  --c-data:#6aa5e3; --c-model:#b48ce6; --c-back:#5cc28b; --c-front:#f0a050; --c-ship:#ec7a74; --c-setup:#9aa6b5;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;letter-spacing:-.01em}
+h2{font-size:22px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .ar,h1 .ar{font-family:var(--f-ar);font-weight:600;color:var(--muted);font-size:.72em}
+.ar{font-family:var(--f-ar)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.sub{color:var(--muted);max-width:62ch;margin:0}
+section{display:flex;flex-direction:column;gap:18px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:14px}
+.hero-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.tag{font-family:var(--f-mono);font-size:12px;padding:5px 10px;border-radius:999px;background:var(--steel-soft);color:var(--steel)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 12px}
+.jstep{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;position:relative;padding:0 6px}
+.jstep:not(:last-child)::after{content:"";position:absolute;top:26px;left:calc(50% + 30px);right:calc(-50% + 30px);height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+.jicon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--steel-soft);color:var(--steel)}
+.jicon.hot{background:var(--amber-soft);color:var(--amber)}
+.jicon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jstep b{font-family:var(--f-head);font-size:14px}
+.jstep span{font-size:12px;color:var(--muted)}
+@media (max-width:760px){
+  .journey{grid-template-columns:1fr;gap:14px;padding:18px}
+  .jstep{flex-direction:row;text-align:left;gap:14px}
+  .jstep div{display:flex;flex-direction:column}
+  .jstep:not(:last-child)::after{top:56px;left:25px;right:auto;width:2px;height:14px;background:var(--line)}
+}
+
+/* architecture */
+.arch{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.arch-grid{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:28px;min-width:860px;align-items:stretch}
+.layer{display:flex;flex-direction:column;gap:8px;position:relative}
+.layer:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:20px;height:2px;background:var(--muted)}
+.layer:not(:last-child)::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid var(--muted);border-right:0}
+.lhead{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.box{border:1.5px solid var(--bc,var(--line));background:color-mix(in srgb,var(--bc,var(--line)) 9%,var(--surface));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.box b{font-family:var(--f-head);font-size:14px}
+.box small{color:var(--muted);font-size:12px}
+.box.flow{gap:6px}
+.pipe{display:flex;flex-direction:column;gap:4px}
+.pipe i{font-style:normal;font-size:12px;padding:4px 8px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.pipe i::before{content:"↓ ";color:var(--muted)}
+.pipe i:first-child::before{content:""}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--lc)}
+
+/* gantt */
+.gantt-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.gantt{display:grid;grid-template-columns:200px repeat(12,minmax(44px,1fr));min-width:780px;row-gap:8px;font-variant-numeric:tabular-nums}
+.gh{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.gh.first{text-align:left}
+.gl{font-size:13px;display:flex;align-items:center;gap:8px;padding-right:10px}
+.gl em{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--muted);width:20px}
+.bar{height:26px;border-radius:6px;background:var(--bc);align-self:center;position:relative;opacity:.92}
+.bar.ms{background:transparent;display:flex;justify-content:center;align-items:center}
+.bar.ms::after{content:"";width:16px;height:16px;transform:rotate(45deg);background:var(--bc);border-radius:2px}
+.grow{display:contents}
+
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--bc)}
+.card-top{display:flex;align-items:center;gap:12px}
+.num{font-family:var(--f-mono);font-size:13px;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--bc) 15%,var(--surface));color:var(--bc);flex:none}
+.card h3{font-size:17px;line-height:1.2}
+.card h3 .ar{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.wk{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.todo li{display:flex;gap:8px}
+.todo li::before{content:"";flex:none;width:14px;height:14px;margin-top:3px;border:1.5px solid var(--line);border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--f-mono);font-size:11px;padding:3px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.done{font-size:13px;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--ok-soft);color:var(--ok)}
+.done b{font-weight:600}
+.warn{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--risk-soft);color:var(--risk)}
+.status{font-family:var(--f-mono);font-size:10.5px;padding:3px 8px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.status.done-s{background:var(--ok-soft);color:var(--ok)}
+.status.part-s{background:var(--amber-soft);color:var(--amber)}
+.todo li.y::before{background:var(--ok);border-color:var(--ok)}
+.todo li.y{color:var(--muted)}
+.todo li.you::after{content:"you";font-family:var(--f-mono);font-size:10px;padding:1px 6px;border-radius:4px;background:var(--amber-soft);color:var(--amber);margin-left:auto;align-self:center}
+.progress{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.ptrack{display:flex;gap:3px}
+.ptrack i{width:22px;height:8px;border-radius:2px;background:var(--line)}
+.ptrack i.d{background:var(--ok)}
+.ptrack i.p{background:var(--amber)}
+
+/* classes */
+.classes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cls{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.cls svg{width:46px;height:46px;fill:none;stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cls b{font-family:var(--f-head);font-size:13px}
+.cls span{font-size:12px;color:var(--muted)}
+@media (max-width:760px){.classes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* screens */
+.screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.screens{grid-template-columns:1fr}}
+.screen{display:flex;flex-direction:column;gap:10px}
+.device{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dbar{display:flex;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.dbar i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dbody{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:250px}
+.drop{border:2px dashed var(--line);border-radius:10px;height:110px;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center}
+.fld{height:28px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;align-items:center;padding:0 8px}
+.btn{height:32px;border-radius:8px;background:var(--steel);color:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:600}
+.carpic{position:relative;height:120px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.carpic svg{position:absolute;inset:0;width:100%;height:100%}
+.bb{position:absolute;border:2px solid var(--amber);border-radius:3px}
+.bb span{position:absolute;top:-17px;left:-2px;font-family:var(--f-mono);font-size:9px;background:var(--amber);color:var(--surface);padding:1px 4px;border-radius:3px;white-space:nowrap}
+.row{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.row b{font-family:var(--f-mono);font-weight:500}
+.total{display:flex;justify-content:space-between;font-family:var(--f-head);font-size:15px;color:var(--steel)}
+.tbl{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.tr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.pill{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.flag{background:var(--risk-soft);color:var(--risk)}
+.pill.rev{background:var(--amber-soft);color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi{background:var(--bg);border-radius:6px;padding:6px;text-align:center}
+.kpi b{display:block;font-family:var(--f-head);font-size:16px}
+.kpi span{font-size:10px;color:var(--muted)}
+.screen h3{font-size:15px}
+.screen p{margin:0;font-size:13px;color:var(--muted)}
+
+/* stack */
+.stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.st{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--bc);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.st .lhead{color:var(--bc)}
+.st b{font-family:var(--f-head);font-size:14px}
+.st small{color:var(--muted);font-size:12px}
+
+/* finish */
+.finish{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.fin{background:var(--steel);color:var(--bg);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.fin svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fin b{font-family:var(--f-head);font-size:15px}
+.fin small{opacity:.8;font-size:12px}
+.note{font-size:12.5px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* model roles */
+.models{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.mflow{display:grid;grid-template-columns:110px 1fr 1fr 1fr 1fr;gap:28px;min-width:860px;align-items:center}
+.mflow > *{position:relative}
+.mflow > *:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.mstack{display:flex;flex-direction:column;gap:10px}
+.mstack .box{position:relative}
+.role{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--bc)}
+.photo{height:80px;border-radius:10px;background:var(--bg);border:1.5px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center}
+.final{font-family:var(--f-mono);font-size:10px;padding:2px 6px;border-radius:4px;background:var(--ok-soft);color:var(--ok);align-self:flex-start}
+.side{font-family:var(--f-mono);font-size:10px;padding:2px 6px;border-radius:4px;background:var(--steel-soft);color:var(--steel);align-self:flex-start}
+
+/* has / missing */
+.have{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.have{grid-template-columns:1fr}}
+.hcol{border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hcol.yes{background:var(--ok-soft)}
+.hcol.no{background:var(--risk-soft)}
+.hcol h3{font-size:15px}
+.hcol.yes h3{color:var(--ok)}
+.hcol.no h3{color:var(--risk)}
+.hcol ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.hcol.yes li::before{content:"✓  ";color:var(--ok);font-weight:700}
+.hcol.no li::before{content:"✕  ";color:var(--risk);font-weight:700}
+
+/* price engine */
+.engine{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:20px}
+.decide{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch}
+@media (max-width:760px){.decide{grid-template-columns:1fr}}
+.dq{align-self:center;text-align:center;font-family:var(--f-head);font-size:14px;padding:14px;border-radius:12px;background:var(--steel-soft);color:var(--steel);max-width:220px;justify-self:center}
+.dq small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;color:var(--muted);margin-top:4px}
+.path{border:1.5px solid var(--bc);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.path h3{font-size:15px;color:var(--bc)}
+.path h3 .ar{font-size:13px;color:var(--muted);font-weight:400}
+.when{font-size:12px;color:var(--muted)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.formula span{padding:5px 9px;border-radius:7px;background:color-mix(in srgb,var(--bc) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--bc) 35%,var(--surface))}
+.formula i{font-style:normal;font-family:var(--f-mono);color:var(--muted)}
+.sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:12px;background:var(--amber-soft);color:var(--ink);font-size:14px;text-align:center}
+.sum b{font-family:var(--f-head);color:var(--amber)}
+.worked{overflow-x:auto}
+.worked table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.worked th{font-family:var(--f-mono);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.worked td{padding:8px;border-bottom:1px dashed var(--line)}
+.worked td.n{text-align:right;font-family:var(--f-mono)}
+.worked tr.tot td{border-bottom:0;font-family:var(--f-head);font-weight:600;color:var(--amber)}
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.src{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.src .role{color:var(--steel)}
+.src b{font-family:var(--f-head);font-size:14px}
+.src small{color:var(--muted);font-size:12.5px}
+.src.star{border:1.5px solid var(--amber)}
+.src.star .role{color:var(--amber)}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.steps3{grid-template-columns:1fr}}
+.s3{border-radius:12px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.s3 .num{width:28px;height:28px;font-size:12px}
+.s3 b{font-family:var(--f-head);font-size:14px}
+.s3 small{color:var(--muted);font-size:12.5px}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Tajdeed internship · Final project A · Plan for review</div>
+    <h1>Car Damage AI <span class="ar">تقييم أضرار السيارات</span></h1>
+    <p class="sub">A full end-to-end system: a customer uploads car photos, the AI finds the damage, the system estimates the repair cost in JD, and the insurer reviews the claim on a dashboard.</p>
+    <div class="hero-row">
+      <span class="tag">AI model</span><span class="tag">Backend API</span><span class="tag">Web frontend</span><span class="tag">Database</span><span class="tag amber">≈ 12 weeks</span>
+    </div>
+    <div class="progress"><div class="ptrack"><i class="d"></i><i class="p"></i><i class="d"></i><i class="p"></i><i class="d"></i><i class="p"></i><i class="d"></i><i class="p"></i><i></i><i></i><i></i></div><span>Phases 1, 3, 5, 7 done · 4, 6, 8 almost done · 2 waiting on your field data · 9–11 not started · updated 27 Nov 2026</span></div>
+  </header>
+
+  <!-- JOURNEY -->
+  <section>
+    <h2>What the finished product does <span class="ar">رحلة المستخدم</span></h2>
+    <div class="journey">
+      <div class="jstep"><div class="jicon"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div><div><b>Upload</b><span>Customer takes 1–5 photos</span></div></div>
+      <div class="jstep"><div class="jicon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h4v2H7z"/><path d="M14 10l4 4M18 10l-4 4"/></svg></div><div><b>Privacy</b><span>Plates and faces blurred</span></div></div>
+      <div class="jstep"><div class="jicon hot"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="8" width="7" height="6" stroke-dasharray="2 2"/><path d="M7 6h4"/></svg></div><div><b>Detect</b><span>Damage type + where</span></div></div>
+      <div class="jstep"><div class="jicon hot"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V14M11 20V9M16 20V5"/></svg></div><div><b>Severity</b><span>Minor · moderate · severe</span></div></div>
+      <div class="jstep"><div class="jicon hot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9h4.5a1.8 1.8 0 010 3.6H10.5a1.8 1.8 0 000 3.6H15M12 7v2M12 16v2"/></svg></div><div><b>Cost</b><span>Repair estimate in JD</span></div></div>
+      <div class="jstep"><div class="jicon"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M9 12h7M9 16h5"/></svg></div><div><b>Report</b><span>PDF for the customer</span></div></div>
+      <div class="jstep"><div class="jicon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg></div><div><b>Review</b><span>Insurer approves or flags</span></div></div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section>
+    <h2>System architecture <span class="ar">هيكل النظام</span></h2>
+    <div class="arch">
+      <div class="arch-grid">
+        <div class="layer">
+          <div class="lhead">Users</div>
+          <div class="box" style="--bc:var(--c-setup)"><b>Customer</b><small>Phone or laptop browser</small></div>
+          <div class="box" style="--bc:var(--c-setup)"><b>Insurer staff</b><small>Claims reviewer</small></div>
+        </div>
+        <div class="layer">
+          <div class="lhead">Frontend</div>
+          <div class="box" style="--bc:var(--c-front)"><b>React web app</b><small>Upload · Result · Dashboard</small></div>
+          <div class="box" style="--bc:var(--c-front)"><b>Arabic + English</b><small>RTL layout, mobile-first</small></div>
+        </div>
+        <div class="layer">
+          <div class="lhead">Backend</div>
+          <div class="box" style="--bc:var(--c-back)"><b>FastAPI server</b><small>/predict · /claims · /auth</small></div>
+          <div class="box" style="--bc:var(--c-back)"><b>PostgreSQL + files</b><small>Claims, users, images</small></div>
+        </div>
+        <div class="layer">
+          <div class="lhead">AI pipeline</div>
+          <div class="box flow" style="--bc:var(--c-model)">
+            <b>Model service</b>
+            <div class="pipe"><i>Blur plates / faces</i><i>YOLO damage seg.</i><i>YOLO car-parts seg.</i><i>Severity rules</i><i>Cost table → JD</i><i>Fraud checks</i></div>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="lhead">TJDEED integration</div>
+          <div class="box" style="--bc:var(--c-ship)"><b>ITSM ticket</b><small>Claim opens a ticket</small></div>
+          <div class="box" style="--bc:var(--c-ship)"><b>UiPath RPA</b><small>Claim workflow (demo)</small></div>
+          <div class="box" style="--bc:var(--c-ship)"><b>PDF report</b><small>Sent to customer</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span style="--lc:var(--c-front)">Frontend</span><span style="--lc:var(--c-back)">Backend</span><span style="--lc:var(--c-model)">AI model</span><span style="--lc:var(--c-ship)">Integration / output</span>
+    </div>
+  </section>
+
+  <!-- DAMAGE CLASSES -->
+  <section>
+    <h2>What the model learns to see <span class="ar">أنواع الضرر</span></h2>
+    <p class="sub">The six damage classes in the CarDD dataset (4,000 images, 9,000+ labelled damages).</p>
+    <div class="classes">
+      <div class="cls"><svg viewBox="0 0 48 48"><path d="M6 30c8 0 10-10 18-10s10 10 18 10"/><path d="M6 36h36"/></svg><b>Dent</b><span>انبعاج</span></div>
+      <div class="cls"><svg viewBox="0 0 48 48"><path d="M8 34l14-16M16 36l14-18M26 36l12-14"/></svg><b>Scratch</b><span>خدش</span></div>
+      <div class="cls"><svg viewBox="0 0 48 48"><path d="M24 6l-4 12 8 6-6 10 4 8"/><path d="M28 24l10 4"/></svg><b>Crack</b><span>شرخ</span></div>
+      <div class="cls"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="28" rx="3"/><path d="M24 24l-10-10M24 24l12-8M24 24l-8 12M24 24l14 8"/></svg><b>Glass shatter</b><span>كسر زجاج</span></div>
+      <div class="cls"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="12"/><path d="M18 18l12 12"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4"/></svg><b>Lamp broken</b><span>ضوء مكسور</span></div>
+      <div class="cls"><svg viewBox="0 0 48 48"><path d="M8 34c0-14 7-24 16-24s16 10 16 24z"/><circle cx="24" cy="30" r="5"/></svg><b>Tire flat</b><span>إطار مثقوب</span></div>
+    </div>
+  </section>
+
+  <!-- MODEL ROLES -->
+  <section>
+    <h2>Which model does what <span class="ar">دور كل نموذج</span></h2>
+    <p class="sub">The CNN does not replace YOLO. Each model has its own job, and they work one after the other.</p>
+    <div class="models">
+      <div class="mflow">
+        <div class="photo">Car photo<br>from customer</div>
+        <div class="mstack">
+          <div class="box" style="--bc:var(--c-model)"><span class="role">Model 1 · CNN</span><b>Photo check</b><small>Is it a car? Is it damaged? Is it clear?</small></div>
+          <span class="side">Also the baseline in the report</span>
+        </div>
+        <div class="mstack">
+          <div class="box" style="--bc:var(--c-model)"><span class="role">Model 2 · YOLO</span><b>Damage finder</b><small>What damage, and its exact shape</small></div>
+          <div class="box" style="--bc:var(--c-model)"><span class="role">Model 3 · YOLO</span><b>Car-part finder</b><small>Door, bumper, hood, headlight…</small></div>
+          <span class="final">Main models</span>
+        </div>
+        <div class="box" style="--bc:var(--c-back)"><span class="role">Combine · no AI</span><b>Damage on part</b><small>"Dent on front door, covers 30% of the door → moderate"</small></div>
+        <div class="box" style="--bc:var(--amber)"><span class="role">Price engine · no AI</span><b>Cost in JD</b><small>Repair or replace each part, then add up</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICE -->
+  <section>
+    <h2>How we calculate the price <span class="ar">كيف نحسب السعر</span></h2>
+    <div class="have">
+      <div class="hcol yes"><h3>What CarDD gives us</h3><ul><li>Car photos</li><li>Damage type (6 classes)</li><li>Damage location and shape</li></ul></div>
+      <div class="hcol no"><h3>What CarDD does not have</h3><ul><li>Repair price</li><li>What the insurer paid</li><li>Car make and model</li></ul></div>
+    </div>
+    <p class="sub">So the AI sees the damage, and a separate price engine turns it into JD. It copies how a human loss adjuster (خبير تخمين) works: for every damaged part, decide <b>repair</b> or <b>replace</b>, then add up parts and labour.</p>
+
+    <div class="engine">
+      <div class="decide">
+        <div class="path" style="--bc:var(--c-back)">
+          <h3>Repair <span class="ar">تصليح</span></h3>
+          <div class="when">When: scratch, small or medium dent</div>
+          <div class="formula"><span>Labour hours</span><i>×</i><span>Hourly rate</span><i>+</i><span>Paint</span></div>
+        </div>
+        <div class="dq">Each damaged part<small>Damage type + severity decide the path</small></div>
+        <div class="path" style="--bc:var(--c-ship)">
+          <h3>Replace <span class="ar">تبديل</span></h3>
+          <div class="when">When: glass shatter, broken lamp, flat tire, severe damage</div>
+          <div class="formula"><span>Part price</span><i>+</i><span>Fitting labour</span><i>+</i><span>Paint (if needed)</span></div>
+        </div>
+      </div>
+      <div class="sum">Add up all parts → <b>Estimate as a range</b> (for example JD 165–245), never one exact number</div>
+
+      <div class="worked">
+        <table>
+          <thead><tr><th>Part</th><th>Damage</th><th>Decision</th><th>Calculation</th><th style="text-align:right">JD</th></tr></thead>
+          <tbody>
+            <tr><td>Front door</td><td>Dent · moderate</td><td>Repair</td><td>3 h × 15 + paint 60</td><td class="n">105</td></tr>
+            <tr><td>Headlight</td><td>Lamp broken</td><td>Replace</td><td>part 85 + fitting 15</td><td class="n">100</td></tr>
+            <tr class="tot"><td colspan="4">Total (range ±20%)</td><td class="n">165–245</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Example numbers only. The real numbers come from the price table we collect.</p>
+    </div>
+
+    <h3 style="font-size:17px">Where the prices come from <span class="ar" style="color:var(--muted);font-size:13px">مصادر الأسعار</span></h3>
+    <div class="sources">
+      <div class="src"><span class="role">Source 1</span><b>Garages in Amman</b><small>Ask 3–5 garages for labour rate and paint price per part.</small></div>
+      <div class="src"><span class="role">Source 2</span><b>Spare-parts prices</b><small>Part prices for common cars from parts shops and online listings in Jordan.</small></div>
+      <div class="src"><span class="role">Source 3</span><b>Real invoices</b><small>20–30 real repair bills (family, friends, garages) with photos, to test our estimate.</small></div>
+      <div class="src star"><span class="role">In the real product</span><b>The insurer's own price list</b><small>Insurers already have price lists. Our engine reads a table, so any insurer plugs in its own prices.</small></div>
+    </div>
+
+    <h3 style="font-size:17px">How the price part grows <span class="ar" style="color:var(--muted);font-size:13px">مراحل التطوير</span></h3>
+    <div class="steps3">
+      <div class="s3"><div class="num" style="--bc:var(--c-back)">1</div><b>Price table + rules</b><small>Built in this project. Simple, clear, easy to explain.</small></div>
+      <div class="s3"><div class="num" style="--bc:var(--c-data)">2</div><b>Check with real bills</b><small>Compare our estimate to real invoices: average error in JD.</small></div>
+      <div class="s3"><div class="num" style="--bc:var(--c-model)">3</div><b>ML price model</b><small>Later, with hundreds of real claims, train regression to learn prices.</small></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section>
+    <h2>Timeline <span class="ar">الجدول الزمني</span></h2>
+    <p class="sub">Suggested 12-week schedule. Backend and frontend start while the model is still improving, so nothing waits.</p>
+    <div class="gantt-scroll">
+      <div class="gantt">
+        <div class="gh first">Phase</div>
+        <div class="gh">W1</div><div class="gh">W2</div><div class="gh">W3</div><div class="gh">W4</div><div class="gh">W5</div><div class="gh">W6</div><div class="gh">W7</div><div class="gh">W8</div><div class="gh">W9</div><div class="gh">W10</div><div class="gh">W11</div><div class="gh">W12</div>
+
+        <div class="gl"><em>01</em>Setup &amp; legal</div><div class="bar" style="--bc:var(--c-setup);grid-column:2/3"></div>
+        <div class="gl"><em>02</em>Data collection</div><div class="bar" style="--bc:var(--c-data);grid-column:2/5"></div>
+        <div class="gl"><em>03</em>Baseline CNN</div><div class="bar" style="--bc:var(--c-model);grid-column:4/6"></div>
+        <div class="gl"><em>04</em>YOLO detection</div><div class="bar" style="--bc:var(--c-model);grid-column:5/8"></div>
+        <div class="gl"><em>05</em>Severity &amp; cost</div><div class="bar" style="--bc:var(--c-model);grid-column:7/9"></div>
+        <div class="gl"><em>06</em>Evaluation</div><div class="bar" style="--bc:var(--c-model);grid-column:8/10"></div>
+        <div class="gl"><em>07</em>Backend API</div><div class="bar" style="--bc:var(--c-back);grid-column:7/11"></div>
+        <div class="gl"><em>08</em>Frontend</div><div class="bar" style="--bc:var(--c-front);grid-column:8/12"></div>
+        <div class="gl"><em>09</em>TJDEED integration</div><div class="bar" style="--bc:var(--c-ship);grid-column:11/12"></div>
+        <div class="gl"><em>10</em>Deploy</div><div class="bar" style="--bc:var(--c-ship);grid-column:11/13"></div>
+        <div class="gl"><em>11</em>Report &amp; demo</div><div class="bar" style="--bc:var(--c-ship);grid-column:12/14"></div>
+        <div class="gl"><em>★</em>Final presentation</div><div class="bar ms" style="--bc:var(--amber);grid-column:13/14"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASES -->
+  <section>
+    <h2>Every step, A to Z <span class="ar">كل المراحل بالتفصيل</span></h2>
+    <div class="phases">
+
+      <article class="card" style="--bc:var(--c-setup)">
+        <div class="card-top"><div class="num">01</div><h3>Setup &amp; legal<span class="ar">التجهيز والقانون</span></h3><span class="status done-s">Done</span></div>
+        <ul class="todo">
+          <li class="y">Private GitHub repo + folder structure</li>
+          <li class="y">Python 3.12 env, Modal GPU login ready</li>
+          <li class="y">Privacy note (PDPL)</li>
+          <li class="you">Sign &amp; send CarDD license form (email ready)</li>
+        </ul>
+        <div class="chips"><span class="chip">GitHub</span><span class="chip">Python 3.12</span><span class="chip">Modal GPU</span></div>
+        <div class="warn">CarDD license: even research use needs the lab's consent. Send the form first.</div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-data)">
+        <div class="card-top"><div class="num">02</div><h3>Data collection<span class="ar">جمع البيانات</span></h3><span class="status part-s">In progress</span></div>
+        <ul class="todo">
+          <li class="y">CarDD: 2,816 photos, 6,211 damages, explored</li>
+          <li class="y">Car parts: 3,833 photos, 23 parts, explored</li>
+          <li class="y">Blur script, photo guide, price tables, garage form</li>
+          <li class="you">Take 100–300 photos of damaged Jordanian cars</li>
+          <li class="you">Ask 3–5 garages for prices (Arabic form ready)</li>
+        </ul>
+        <div class="chips"><span class="chip">CarDD</span><span class="chip">carparts-seg</span><span class="chip">pandas</span><span class="chip">OpenCV</span></div>
+        <div class="warn">Found: 11× more scratches than flat tires, and cracks are tiny (1% of the photo). Plan for both in training.</div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-data)">
+        <div class="card-top"><div class="num">2b</div><h3>Understand the data (EDA)<span class="ar">تحليل واستكشاف البيانات</span></h3><span class="status done-s">Done</span></div>
+        <ul class="todo">
+          <li class="y">Quality checks: broken files, duplicates, bad labels</li>
+          <li class="y">Classes, balance, damages per photo, which go together</li>
+          <li class="y">Damage size and position in the photo</li>
+          <li class="y">Fair train / val / test splits saved</li>
+        </ul>
+        <div class="chips"><span class="chip">pandas</span><span class="chip">seaborn</span><span class="chip">Jupyter</span></div>
+        <div class="warn">Found: the car-parts set is only 585 real photos copied 3–8×, and 96% of its test photos are copies of training photos (leakage). Fixed with a new split.</div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-model)">
+        <div class="card-top"><div class="num">03</div><h3>CNN photo check<span class="ar">نموذج CNN لفحص الصورة</span></h3><span class="status done-s">Done</span></div>
+        <ul class="todo">
+          <li>Transfer learning: ResNet / EfficientNet</li>
+          <li>Job 1: reject photos that are not a damaged car</li>
+          <li>Job 2: baseline score to compare with YOLO</li>
+          <li>Plot accuracy, loss, confusion matrix</li>
+        </ul>
+        <div class="chips"><span class="chip">PyTorch</span><span class="chip">torchvision</span></div>
+        <div class="done">✓ <span><b>Result:</b> test AUC 0.961 · finds 95% of damaged photos, 0% false alarms · fair same-zoom test 0.95</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-model)">
+        <div class="card-top"><div class="num">04</div><h3>YOLO detection<span class="ar">كشف الضرر بـ YOLO</span></h3><span class="status part-s">Almost done</span></div>
+        <ul class="todo">
+          <li>Train YOLO segmentation on CarDD (6 classes)</li>
+          <li>Train YOLO on car parts (bumper, door, hood…)</li>
+          <li>Tune image size, epochs, augmentation</li>
+          <li>Export best model to ONNX for the backend</li>
+        </ul>
+        <div class="chips"><span class="chip">Ultralytics YOLO</span><span class="chip">OpenCV</span><span class="chip">ONNX</span></div>
+        <div class="done">✓ <span><b>So far:</b> all models trained · parts test mAP50 0.88 · damage val mAP50: 640 px 0.753 vs 1024 px 0.758 (almost equal) · final pick + test score pending</span></div>
+        <div class="warn">Parts model finds no part on 38% of close-up photos → phase 4b: correct 200 pre-labelled close-ups.</div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-model)">
+        <div class="card-top"><div class="num">05</div><h3>Severity &amp; cost<span class="ar">الشدة والتكلفة</span></h3><span class="status done-s">Done · Codex</span></div>
+        <ul class="todo">
+          <li>Damage area ÷ part area → minor / moderate / severe</li>
+          <li>Rules: repair or replace each part</li>
+          <li>Price table: parts, labour rate, paint → JD range</li>
+          <li>Later: regression model when enough price data</li>
+          <li>Fraud checks: duplicate photo, photo date, mismatch</li>
+        </ul>
+        <div class="chips"><span class="chip">NumPy</span><span class="chip">scikit-learn</span><span class="chip">imagehash</span></div>
+        <div class="done">✓ <span><b>Done when:</b> one photo in → JD estimate out</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-model)">
+        <div class="card-top"><div class="num">06</div><h3>Evaluation<span class="ar">التقييم</span></h3><span class="status part-s">Tools done</span></div>
+        <ul class="todo">
+          <li>mAP, precision, recall per class</li>
+          <li>Test on Jordanian photos (real-world gap)</li>
+          <li>Compare estimates with real garage quotes</li>
+          <li>Show failure cases honestly</li>
+        </ul>
+        <div class="chips"><span class="chip">mAP@50</span><span class="chip">MAE in JD</span></div>
+        <div class="done">✓ <span><b>Done when:</b> results table + charts for the report</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-back)">
+        <div class="card-top"><div class="num">07</div><h3>Backend API<span class="ar">الخادم الخلفي</span></h3><span class="status done-s">Done · Codex</span></div>
+        <ul class="todo">
+          <li>FastAPI: <code>/predict</code>, <code>/claims</code>, <code>/auth</code></li>
+          <li>Run the ONNX model inside the API</li>
+          <li>PostgreSQL tables: users, claims, damages</li>
+          <li>Save images, generate PDF report</li>
+          <li>Login with two roles: customer, insurer</li>
+        </ul>
+        <div class="chips"><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">SQLAlchemy</span><span class="chip">JWT</span></div>
+        <div class="done">✓ <span><b>Done when:</b> API docs page works for every endpoint</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-front)">
+        <div class="card-top"><div class="num">08</div><h3>Frontend<span class="ar">الواجهة الأمامية</span></h3><span class="status part-s">First version</span></div>
+        <ul class="todo">
+          <li>Upload page (drag &amp; drop, phone camera)</li>
+          <li>Result page: damage boxes on the photo + cost</li>
+          <li>Insurer dashboard: claims list, flags, approve</li>
+          <li>Arabic / English switch with RTL</li>
+        </ul>
+        <div class="chips"><span class="chip">React + Vite</span><span class="chip">Tailwind</span><span class="chip">Axios</span></div>
+        <div class="done">✓ <span><b>Done when:</b> full flow works from the browser</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-ship)">
+        <div class="card-top"><div class="num">09</div><h3>TJDEED integration<span class="ar">الربط مع أنظمة تجديد</span></h3><div class="wk">W10</div></div>
+        <ul class="todo">
+          <li>New claim → webhook opens an ITSM ticket</li>
+          <li>Simple UiPath flow that reads the claim</li>
+        </ul>
+        <div class="chips"><span class="chip">Webhooks</span><span class="chip">UiPath</span></div>
+        <div class="done">✓ <span><b>Done when:</b> a demo claim creates a ticket</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-ship)">
+        <div class="card-top"><div class="num">10</div><h3>Deploy<span class="ar">النشر</span></h3><div class="wk">W10–W11</div></div>
+        <ul class="todo">
+          <li>Docker for backend, frontend, database</li>
+          <li>One command: <code>docker compose up</code></li>
+          <li>Host a live demo online</li>
+        </ul>
+        <div class="chips"><span class="chip">Docker</span><span class="chip">Render / HF Spaces</span></div>
+        <div class="done">✓ <span><b>Done when:</b> a public link anyone can open</span></div>
+      </article>
+
+      <article class="card" style="--bc:var(--c-ship)">
+        <div class="card-top"><div class="num">11</div><h3>Report &amp; demo<span class="ar">التقرير والعرض</span></h3><div class="wk">W11–W12</div></div>
+        <ul class="todo">
+          <li>Final report: problem, data, model, results</li>
+          <li>Slides for the presentation</li>
+          <li>2–3 minute demo video</li>
+          <li>Clean README on GitHub</li>
+        </ul>
+        <div class="chips"><span class="chip">Slides</span><span class="chip">Video</span><span class="chip">README</span></div>
+        <div class="done">✓ <span><b>Done when:</b> ready to present and graduate</span></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- SCREENS -->
+  <section>
+    <h2>The screens we will build <span class="ar">شاشات التطبيق</span></h2>
+    <p class="sub">Sketches only. Numbers on these screens are examples.</p>
+    <div class="screens">
+
+      <div class="screen">
+        <div class="device"><div class="dbar"><i></i><i></i><i></i></div>
+          <div class="dbody">
+            <div class="drop">Drop car photos here<br>or take a photo</div>
+            <div class="fld">Car: Hyundai Elantra 2018</div>
+            <div class="fld">Accident date</div>
+            <div class="btn">Analyze damage</div>
+          </div>
+        </div>
+        <h3>1 · Upload</h3><p>Customer adds photos and car details.</p>
+      </div>
+
+      <div class="screen">
+        <div class="device"><div class="dbar"><i></i><i></i><i></i></div>
+          <div class="dbody">
+            <div class="carpic">
+              <svg viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M20 90 L40 60 L90 45 L190 45 L240 62 L280 70 L282 90 Z" fill="var(--line)"/><circle cx="80" cy="92" r="14" fill="var(--muted)"/><circle cx="225" cy="92" r="14" fill="var(--muted)"/></svg>
+              <div class="bb" style="left:22%;top:42%;width:22%;height:30%"><span>dent · 0.91</span></div>
+              <div class="bb" style="left:70%;top:48%;width:14%;height:20%"><span>scratch · 0.84</span></div>
+            </div>
+            <div class="row"><span>Front door · dent · moderate</span><b>JD 120–160</b></div>
+            <div class="row"><span>Rear bumper · scratch · minor</span><b>JD 40–60</b></div>
+            <div class="total"><span>Estimate</span><span>JD 160–220</span></div>
+          </div>
+        </div>
+        <h3>2 · Result</h3><p>Damage drawn on the photo, cost per part, PDF download.</p>
+      </div>
+
+      <div class="screen">
+        <div class="device"><div class="dbar"><i></i><i></i><i></i></div>
+          <div class="dbody">
+            <div class="kpis"><div class="kpi"><b>48</b><span>Claims</span></div><div class="kpi"><b>6</b><span>Flagged</span></div><div class="kpi"><b>3m</b><span>Avg time</span></div></div>
+            <div class="tbl">
+              <div class="tr"><span>#1042</span><span>JD 210</span><span class="pill ok">Approved</span></div>
+              <div class="tr"><span>#1043</span><span>JD 1,450</span><span class="pill flag">Flagged</span></div>
+              <div class="tr"><span>#1044</span><span>JD 95</span><span class="pill rev">Review</span></div>
+              <div class="tr"><span>#1045</span><span>JD 380</span><span class="pill ok">Approved</span></div>
+            </div>
+          </div>
+        </div>
+        <h3>3 · Insurer dashboard</h3><p>All claims, fraud flags, approve or send to an expert.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section>
+    <h2>Tools we will use <span class="ar">الأدوات</span></h2>
+    <div class="stack">
+      <div class="st" style="--bc:var(--c-data)"><div class="lhead">Data</div><b>CarDD · carparts-seg</b><small>Roboflow / CVAT for labelling</small></div>
+      <div class="st" style="--bc:var(--c-model)"><div class="lhead">AI</div><b>PyTorch · Ultralytics YOLO</b><small>OpenCV, ONNX Runtime</small></div>
+      <div class="st" style="--bc:var(--c-back)"><div class="lhead">Backend</div><b>FastAPI · PostgreSQL</b><small>SQLAlchemy, JWT login</small></div>
+      <div class="st" style="--bc:var(--c-front)"><div class="lhead">Frontend</div><b>React · Vite · Tailwind</b><small>Arabic RTL support</small></div>
+      <div class="st" style="--bc:var(--c-ship)"><div class="lhead">Ship</div><b>Docker · GitHub</b><small>Live demo on Render / HF Spaces</small></div>
+      <div class="st" style="--bc:var(--c-setup)"><div class="lhead">Compute</div><b>Google Colab · Kaggle</b><small>Free GPUs for training</small></div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section>
+    <h2>What you hand in at the end <span class="ar">المخرجات النهائية</span></h2>
+    <div class="finish">
+      <div class="fin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><b>Live web app</b><small>Public demo link</small></div>
+      <div class="fin"><svg viewBox="0 0 24 24"><path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z"/><path d="M12 22V12M4 6.5l8 5.5 8-5.5"/></svg><b>Trained models</b><small>Damage + parts, ONNX</small></div>
+      <div class="fin"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg><b>Source code</b><small>GitHub repo + README</small></div>
+      <div class="fin"><svg viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M9 12h7M9 16h5"/></svg><b>Final report</b><small>Problem → results</small></div>
+      <div class="fin"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><b>Slides + video</b><small>Presentation &amp; demo</small></div>
+    </div>
+    <p class="note">Project B (electricity theft detection) starts after Project A is finished.</p>
+  </section>
+
+</div>

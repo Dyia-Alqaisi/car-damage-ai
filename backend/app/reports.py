@@ -75,6 +75,8 @@ def report_pdf(payload: dict, photo_paths: dict[str, Path | str] | None = None) 
     for item in estimate["lines"]:
         cost = ("Unpriced" if item["cost_low"] is None else
                 f"{item['cost_low']:.2f} - {item['cost_high']:.2f}")
+        if item.get("needs_expert_confirmation") and item["cost_low"] is not None:
+            cost += " (priced - needs expert confirmation)"
         rows.append([paragraph(f"{item['part']} / {', '.join(item['damages'])}"),
                      paragraph(item["severity"]), paragraph(item["decision"]), paragraph(cost)])
     table = Table(rows, colWidths=[195, 65, 100, 143], repeatRows=1, hAlign="LEFT")

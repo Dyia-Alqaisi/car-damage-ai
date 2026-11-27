@@ -1,10 +1,11 @@
 import csv
 import shutil
 from dataclasses import replace
+from itertools import permutations
 
 import pytest
 
-from src.pricing.engine import PriceBook, price_claim
+from src.pricing.engine import PriceBook, merge_photos, price_claim
 from src.pricing.severity import ROOT
 from src.pricing.types import CarInfo, DamagedPart
 
@@ -49,6 +50,61 @@ def test_expert_review_is_unpriced():
     assert estimate.lines[0].cost_low is None
     assert not estimate.prices_are_demo
     assert any("priced lines only" in w for w in estimate.warnings)
+
+
+@pytest.mark.parametrize("decision,severity", [("repair", "minor"), ("replace", "severe")])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_review_photo_keeps_priced_range(decision, severity, reverse):
+    priced = part(decision=decision, severity=severity)
+    review = part(photo_id="two", decision="expert_review", severity="severe",
+                  damages=["unknown_damage"], reasons=["unsupported_damage"],
+                  rule_severities={"unknown_damage": "severe"})
+    views = [priced, review][::(-1 if reverse else 1)]
+    expected = price_claim([priced], CarInfo("mid"), PriceBook())
+    estimate = price_claim(views, CarInfo("mid"), PriceBook())
+    line = estimate.lines[0]
+    assert line.decision == decision
+    assert (line.cost_low, line.cost_high) == (expected.total_low, expected.total_high)
+    assert (estimate.total_low, estimate.total_high) == (expected.total_low, expected.total_high)
+    assert line.breakdown["components"] == expected.lines[0].breakdown["components"]
+    assert line.needs_expert_confirmation is True
+    reason = "another photo of this part needs expert review: unsupported_damage"
+    assert reason in line.breakdown["reasons"]
+    assert f"door: {reason}" in estimate.warnings
+    assert not expected.lines[0].needs_expert_confirmation
+    assert priced.reasons == []  # Merging must not mutate photo assessments.
+
+
+@pytest.mark.parametrize("order", list(permutations(range(3))))
+def test_three_views_keep_worst_priced_decision(order):
+    views = [part(), part(photo_id="two", decision="replace", severity="severe"),
+             part(photo_id="three", decision="expert_review", reasons=["uncertain_view"])]
+    expected = price_claim([views[1]], CarInfo("mid"), PriceBook())
+    estimate = price_claim([views[i] for i in order], CarInfo("mid"), PriceBook())
+    assert estimate.lines[0].decision == "replace"
+    assert estimate.lines[0].needs_expert_confirmation
+    assert (estimate.total_low, estimate.total_high) == (expected.total_low, expected.total_high)
+
+
+def test_review_only_views_and_separate_sides_remain_unpriced():
+    review = part(decision="expert_review", reasons=["first_reason"])
+    second = part(photo_id="two", decision="expert_review", reasons=["second_reason"])
+    line = price_claim([review, second], CarInfo("mid"), PriceBook()).lines[0]
+    assert line.decision == "expert_review"
+    assert line.cost_low is line.cost_high is None
+    assert not line.needs_expert_confirmation
+    assert line.breakdown["reasons"] == ["first_reason", "second_reason"]
+    merged = merge_photos([part(side="left"), replace(second, side="right")])
+    assert len(merged) == 2
+    assert not any(p.needs_expert_confirmation for p in merged)
+
+
+def test_review_reasons_accumulate_without_duplicates():
+    views = [part(), part(photo_id="two", decision="expert_review", reasons=["uncertain"]),
+             part(photo_id="three", decision="expert_review", reasons=["uncertain", "unsupported"])]
+    merged = merge_photos(views)[0]
+    assert merged.needs_expert_confirmation
+    assert merged.reasons[-1] == "another photo of this part needs expert review: uncertain, unsupported"
 
 
 def test_merge_keeps_effective_rules_and_spillover_explanations():

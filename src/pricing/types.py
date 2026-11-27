@@ -44,6 +44,7 @@ class DamagedPart:
     side: str | None = None
     # Effective CSV lookups; excludes ignored cross-family spillover.
     rule_severities: dict[str, str] | None = None
+    needs_expert_confirmation: bool = False
 
 
 @dataclass
@@ -55,6 +56,7 @@ class EstimateLine:
     cost_low: float | None
     cost_high: float | None
     breakdown: dict
+    needs_expert_confirmation: bool = False
 
 
 @dataclass

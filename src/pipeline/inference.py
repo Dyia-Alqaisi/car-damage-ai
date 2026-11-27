@@ -18,12 +18,15 @@ import numpy as np
 from src.pricing.types import Instance, PhotoDetections
 
 ROOT = Path(__file__).resolve().parents[2]
-DAMAGE_W = Path(os.getenv("DAMAGE_WEIGHTS", ROOT / "runs/damage/weights/best.pt"))
+# Production damage model = YOLO26m-seg @640 (chosen on validation, see reports/model_results.md).
+# Switch to the 1024 run with DAMAGE_WEIGHTS=runs/damage/weights/best.pt and DAMAGE_IMGSZ=1024.
+DAMAGE_W = Path(os.getenv("DAMAGE_WEIGHTS", ROOT / "runs/damage_640/weights/best.pt"))
 PARTS_W = Path(os.getenv("PARTS_WEIGHTS", ROOT / "runs/parts/weights/best.pt"))
 CNN_W = Path(os.getenv("CNN_WEIGHTS", ROOT / "runs/cnn/best.pt"))
 
 DAMAGE_CONF, PART_CONF = 0.25, 0.30  # provisional; tuned on validation in phase 6
-DAMAGE_IMGSZ, PARTS_IMGSZ = 1024, 640
+DAMAGE_IMGSZ = int(os.getenv("DAMAGE_IMGSZ", "640"))
+PARTS_IMGSZ = 640
 CNN_CLASSES = ["dent", "scratch", "crack", "glass_shatter", "lamp_broken", "tire_flat"]
 
 

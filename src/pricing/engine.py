@@ -91,26 +91,31 @@ def merge_photos(parts: list[DamagedPart]) -> list[DamagedPart]:
         slot = counts.get(base, 0)
         counts[base] = slot + 1
         key = (part.part, part.side, slot)
-        old = grouped.get(key)
-        if old is None:
-            grouped[key] = replace(part, damages=list(part.damages), reasons=list(part.reasons),
-                                   rule_severities=dict(part.rule_severities) if part.rule_severities is not None else None)
-        else:
-            severity = max((old.severity, part.severity), key=RANK.get)
-            decision = max((old.decision, part.decision), key={"repair": 0, "replace": 1, "expert_review": 2}.get)
-            effective = None
-            if old.rule_severities is not None or part.rule_severities is not None:
-                effective = {}
-                for item in (old, part):
-                    for label, level in (item.rule_severities if item.rule_severities is not None else
-                                         dict.fromkeys(item.damages, item.severity)).items():
-                        effective[label] = max((effective.get(label, "n/a"), level), key=RANK.get)
-            grouped[key] = replace(old, severity=severity, decision=decision,
-                                   damage_ratio=max(old.damage_ratio, part.damage_ratio),
-                                   reasons=list(dict.fromkeys(old.reasons + part.reasons)),
-                                   rule_severities=effective,
-                                   damages=sorted(set(old.damages + part.damages)))
-    return list(grouped.values())
+        grouped.setdefault(key, []).append(part)
+    merged = []
+    for views in grouped.values():
+        priced = [p for p in views if p.decision in {"repair", "replace"}]
+        review = [p for p in views if p.decision == "expert_review"]
+        # Review-only evidence must not enter the priced view's CSV lookups.
+        candidates = priced or review
+        selected = max(candidates, key=lambda p: {"repair": 0, "replace": 1, "expert_review": 2}[p.decision])
+        effective = {}
+        for item in candidates:
+            for label, level in (item.rule_severities if item.rule_severities is not None else
+                                 dict.fromkeys(item.damages, item.severity)).items():
+                effective[label] = max((effective.get(label, "n/a"), level), key=RANK.get)
+        reasons = list(dict.fromkeys(r for p in views for r in p.reasons))
+        needs_confirmation = bool(priced and review) or any(p.needs_expert_confirmation for p in views)
+        if priced and review:
+            review_reasons = list(dict.fromkeys(r for p in review for r in p.reasons))
+            reasons.append("another photo of this part needs expert review: " +
+                           (", ".join(review_reasons) or "expert_review"))
+        merged.append(replace(selected, severity=max((p.severity for p in views), key=RANK.get),
+                              damage_ratio=max(p.damage_ratio for p in views),
+                              reasons=reasons, rule_severities=effective,
+                              damages=sorted({d for p in views for d in p.damages}),
+                              needs_expert_confirmation=needs_confirmation))
+    return merged
 
 
 def price_claim(parts: list[DamagedPart], car: CarInfo, prices: PriceBook) -> ClaimEstimate:
@@ -120,6 +125,9 @@ def price_claim(parts: list[DamagedPart], car: CarInfo, prices: PriceBook) -> Cl
     if len({p.photo_id for p in parts}) > 1:
         warnings.append("Repeated part labels across photos merged by worst severity; different sides need explicit marking. Multiple instances in one photo remain separate.")
     for part in merge_photos(parts):
+        if part.needs_expert_confirmation:
+            warnings.extend(f"{part.part}: {r}" for r in part.reasons
+                            if r.startswith("another photo of this part needs expert review:"))
         if "damage_part_mismatch" in part.reasons:
             ignored = [r.split(":", 1)[1] for r in part.reasons
                        if r.startswith("ignored_implausible_damage:")]
@@ -163,7 +171,8 @@ def price_claim(parts: list[DamagedPart], car: CarInfo, prices: PriceBook) -> Cl
             warnings.append(f"{part.part}: unpriced expert review; totals include priced lines only.")
         breakdown["prices_are_demo"] = line_demo
         used_demo |= line_demo
-        lines.append(EstimateLine(part.part, part.damages, part.severity, decision, low, high, breakdown))
+        lines.append(EstimateLine(part.part, part.damages, part.severity, decision, low, high, breakdown,
+                                  needs_expert_confirmation=part.needs_expert_confirmation))
     if used_demo:
         warnings.append("DEMO prices: synthetic examples, NOT real Jordanian garage prices.")
     return ClaimEstimate(lines, money(sum(l.cost_low or 0 for l in lines)),

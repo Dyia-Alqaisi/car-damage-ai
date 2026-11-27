@@ -44,7 +44,8 @@ def test_report_table_paginates_and_repeats_disclaimer(demo):
                          {"part": "windshield", "damages": ["dent"], "severity": "n/a",
                           "decision": "expert_review", "cost_low": None, "cost_high": None},
                          *[{"part": f"door {i}", "damages": ["scratch"], "severity": "minor",
-                            "decision": "repair", "cost_low": 12, "cost_high": 20} for i in range(45)]]},
+                            "decision": "repair", "cost_low": 12, "cost_high": 20,
+                            **({"needs_expert_confirmation": True} if i == 0 else {})} for i in range(45)]]},
         "photos": [{"photo_id": "missing", "damages": []}], "review_signals": []}
     data = report_pdf(payload)
     text = pdf_content(data)
@@ -59,3 +60,5 @@ def test_report_table_paginates_and_repeats_disclaimer(demo):
     for value in (b"Unpriced", b"expert_review", b"12.00 - 20.00", b"damage_part_mismatch",
                   b"Stored photo unavailable.", b"Kia <test>", b"Rio & trim"):
         assert value in strings
+    # Wrapped table cells emit separate text operations without boundary spaces.
+    assert b"priced-needsexpertconfirmation" in re.sub(rb"\s+", b"", strings)

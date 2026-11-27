@@ -118,6 +118,33 @@ def test_backend_assessment_uses_active_csv_rules(client):
     assert "part" in line["breakdown"]["components"]
 
 
+def test_mixed_photo_decisions_keep_price_and_confirmation_in_api(client):
+    class MixedViewAssessor(FakeAssessor):
+        def assess(self, images, photo_ids):
+            detections = super().assess(images, photo_ids)
+            detections[0].damages[0].mask = detections[0].parts[0].mask.copy()
+            detections[1].damages[0].label = "unknown_damage"
+            return detections
+
+    client.app.state.assessor = MixedViewAssessor()
+    headers = auth(client)
+    response = create(client, headers, files=[("photos[]", ("car.jpg", photo(), "image/jpeg"))] * 2)
+    assert response.status_code == 201, response.text
+    claim = response.json()
+    assert claim["status"] == "expert_review"
+    line = claim["estimate"]["lines"][0]
+    assert line["decision"] == "replace"
+    assert line["needs_expert_confirmation"] is True
+    assert 0 < line["cost_low"] < line["cost_high"]
+    assert claim["estimate"]["total_low"] == line["cost_low"]
+    assert any("another photo of this part needs expert review: " in w
+               and "unsupported_damage" in w for w in claim["estimate"]["warnings"])
+    stored = client.get(f"/api/v1/claims/{claim['id']}", headers=headers).json()
+    assert stored["estimate"] == claim["estimate"]
+    assert create(client, headers, files=[("photos[]", ("car.jpg", photo(), "image/jpeg"))] * 2).json() == stored
+    assert client.get(f"/api/v1/claims/{claim['id']}/report.pdf", headers=headers).content.startswith(b"%PDF")
+
+
 def test_no_part_abstains_and_report_works(client):
     class MissingPartAssessor(FakeAssessor):
         def assess(self, images, photo_ids):
