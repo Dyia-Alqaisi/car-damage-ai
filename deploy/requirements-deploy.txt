@@ -1,0 +1,14 @@
+ultralytics==8.4.218
+opencv-python-headless<5
+numpy
+pandas
+pyyaml
+pillow
+scikit-learn
+fastapi
+uvicorn[standard]
+sqlalchemy
+python-multipart
+pyjwt
+reportlab
+huggingface_hub

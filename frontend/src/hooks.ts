@@ -4,7 +4,7 @@ import { usePortal } from './context'
 
 export function useMoney() {
   const { language } = usePortal()
-  const formatter = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO', { style: 'currency', currency: 'JOD', maximumFractionDigits: 2 })
+  const formatter = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO', { numberingSystem: 'latn', style: 'currency', currency: 'JOD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
   return (low: number, high: number) => `${formatter.format(low)} – ${formatter.format(high)}`
 }
 export function useProtectedImage(path: string, retry: number) {

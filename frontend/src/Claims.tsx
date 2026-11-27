@@ -3,17 +3,16 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { errorKey, json } from './api'
 import { usePortal } from './context'
-import { ErrorMessage, LocalPreview, StatusPill } from './components'
-import { useMoney } from './hooks'
+import { ErrorMessage, EstimateTotal, LocalPreview, StatusPill } from './components'
+import { formatDate } from './format'
 import type { Claim, Status } from './types'
 
 export function ClaimsPage() {
-  const { t, session, language } = usePortal()
+  const { t, session } = usePortal()
   const [claims, setClaims] = useState<Claim[] | null>(null)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('')
-  const money = useMoney()
   useEffect(() => {
     const controller = new AbortController()
     setError(''); setClaims(null)
@@ -35,9 +34,9 @@ export function ClaimsPage() {
       {!claims.length ? <div className="empty"><h2>{t('empty')}</h2><p>{t('emptyHelp')}</p></div> : !visible?.length ? <p>{t('noMatches')}</p> :
         <ul className="claim-list">{visible.map(claim => <li key={claim.id}><div><Link className="claim-link" to={`/claims/${encodeURIComponent(claim.id)}`}>
           <bdi>{claim.car.make} {claim.car.model} · {claim.car.year}</bdi><span className="sr-only"> — {t('open')} {claim.id}</span></Link>
-          <p className="muted">{t('created')}: <time dateTime={claim.created_at}>{new Date(claim.created_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-GB')}</time></p>
+          <p className="muted">{t('created')}: <time dateTime={claim.created_at}><bdi>{formatDate(claim.created_at)}</bdi></time></p>
           <small className="mono"><bdi>{claim.id}</bdi></small></div><div className="claim-summary"><StatusPill status={claim.status} />
-            <strong><bdi>{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi></strong>
+            <EstimateTotal estimate={claim.estimate} />
             {claim.estimate.prices_are_demo && <small className="demo-label">{t('demo')}</small>}</div></li>)}</ul>}
     </>}</section></>
 }

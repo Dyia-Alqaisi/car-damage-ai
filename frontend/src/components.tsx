@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react'
 import { usePortal } from './context'
-import type { Status } from './types'
+import { useMoney } from './hooks'
+import { isPriced } from './format'
+import type { Claim, Status } from './types'
+
+export function EstimateTotal({ estimate, prominent = false }: { estimate: Claim['estimate']; prominent?: boolean }) {
+  const { t } = usePortal()
+  const money = useMoney()
+  const hasPriced = estimate.lines.some(isPriced)
+  const hasUnpriced = estimate.lines.some(line => !isPriced(line))
+  return <div className="estimate-total"><p className={prominent ? 'total' : 'claim-total'}>
+    {hasPriced ? <bdi>{money(estimate.total_low, estimate.total_high)}</bdi> : t('noAutomaticEstimate')}
+  </p>{hasPriced && hasUnpriced && <p className="subtotal-note">{t('subtotal')}</p>}</div>
+}
 
 export function ErrorMessage({ code }: { code: string }) {
   const { t } = usePortal()
