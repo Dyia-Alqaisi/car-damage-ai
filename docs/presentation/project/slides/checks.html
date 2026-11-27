@@ -1,0 +1,11 @@
+<section id="checks">
+<p class="eyebrow">Keeping the scores honest</p>
+<h2>We found and fixed hidden data problems</h2>
+<div class="row">
+<div class="card fade"><div class="big warn">96%</div><h3>test leakage found</h3><p class="txt">The car-parts set is only 585 real cars copied 3–8 times. 96% of its official test photos were copies of training photos. We re-split by original car: 0 leaks.</p></div>
+<div class="card fade d1"><div class="big">4</div><h3>twin photos removed</h3><p class="txt">Image fingerprints found mirrored or recoloured twins across CarDD splits. Moved to training only.</p></div>
+<div class="card fade d2"><div class="big">0.95</div><h3>shortcut test</h3><p class="txt">The photo check scored 0.999 — too good. A fair same-zoom test gave 0.95: it does look at damage.</p></div>
+</div>
+<p class="small">Models chosen on validation data only; test data used once. Code reviewed by a second AI engineer (Codex) in four rounds.</p>
+<aside>This slide shows engineering discipline. A model scored on leaked data looks great and fails in real life. We checked, found it, fixed it, and report the honest numbers.</aside>
+</section>

@@ -20,6 +20,10 @@ footer{max-width:1160px;margin:auto;padding:1rem;border-top:1px solid #dce3e8;fo
 .claim-link{font-size:1.04rem;font-weight:650}
 .claim-list p{font-size:.85rem;margin:.4rem 0}
 .claim-summary{display:flex;flex-direction:column;align-items:start;gap:.5rem}
+.claim-total{font-weight:700;margin:0}
+.subtotal-note{font-size:.85rem;margin-block:.5rem 0}
+.estimate-total{max-width:40rem}
+.confirmation-pill{display:block;width:fit-content;margin-block-start:.4rem}
 .pill{display:inline-block;padding:.25rem .7rem;border-radius:5px;font-size:.8rem;line-height:1.5;font-weight:650;border:1px solid #b9cbd6;background:#edf4f8;color:#365e75}
 .pill.approved{color:#226044;background:#e9f4ee;border-color:#aacdbb}
 .pill.rejected{color:#963240;background:#fff1f1;border-color:#dfb7bc}
@@ -72,6 +76,7 @@ tbody tr:last-child>*{border-bottom:0}
 .damage-list small{color:#536879}
 .review-notes{border-inline-start:4px solid #8aa3b6;background:#f8fbfd}
 .review-notes details{font-size:.8rem;margin-block:.3rem .6rem}
+.review-notes li{overflow-wrap:anywhere;white-space:pre-line}
 .actions{display:flex;flex-wrap:wrap;gap:.7rem}
 .versions{font-size:.8rem;color:#536879;margin-block-start:1.5rem}
 .versions p{overflow-wrap:anywhere}
@@ -89,6 +94,16 @@ tbody tr:last-child>*{border-bottom:0}
 @media(min-width:960px){.form-layout{grid-template-columns:1.15fr 1fr}
 .fields{grid-template-columns:1fr}
 .login-panel{padding:2rem}
+}
+
+@media(max-width:767px){
+.estimate-table{border:0;overflow:visible}
+.estimate-table table{min-width:0;display:block}
+.estimate-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.estimate-table tbody{display:grid;gap:1rem}
+.estimate-table tr{display:block;border:1px solid #dce4e9;border-radius:7px;padding:.75rem;min-width:0}
+.estimate-table tr>*{display:block;padding:.4rem 0;border:0;overflow-wrap:anywhere}
+.estimate-table tr>*::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:600;color:#536879;margin-block-end:.15rem}
 }
 
 @media(max-width:440px){.role{display:none}

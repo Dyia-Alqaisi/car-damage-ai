@@ -12,7 +12,7 @@ const claim = {
   photos: [{ photo_id: 'p1', url: '/api/v1/claims/smoke-claim/photos/p1', width: 640, height: 480,
     damages: [{ label: 'dent', part: 'door', severity: 'minor', confidence: .9, polygon: [[100, 100], [300, 100], [300, 300], [100, 300]] }] }],
   estimate: { lines: [
-    { part: 'door', damages: ['dent'], severity: 'minor', decision: 'repair', cost_low: 40, cost_high: 80 },
+    { part: 'door', damages: ['dent'], severity: 'minor', decision: 'repair', cost_low: 40, cost_high: 80, needs_expert_confirmation: true },
     { part: 'mirror', damages: ['crack'], severity: 'n/a', decision: 'expert_review', cost_low: null, cost_high: null },
   ], total_low: 40, total_high: 80, currency: 'JOD', prices_are_demo: true, warnings: ['FakeAssessor: deterministic demo detections, not a trained model.'] },
   review_signals: [{ code: 'duplicate_photo', message: 'Photo p1 resembles a photo in another claim; manual review only.' }],
@@ -104,6 +104,16 @@ async function main() {
     await page.getByText('DEMO PRICES', { exact: true }).waitFor()
     await page.getByText('Unpriced · expert review', { exact: true }).waitFor()
     await page.getByRole('heading', { name: 'Review notes' }).waitFor()
+    await page.getByText('Needs expert confirmation', { exact: true }).waitFor()
+    assert.match(await page.locator('.total').innerText(), /40\.00.*80\.00/)
+    assert.equal(await page.getByText('Repair estimate', { exact: true }).count(), 1)
+    assert.equal(await page.getByText('Original server details', { exact: true }).count(), 1)
+    assert.equal(await page.locator('.review-notes details').getAttribute('open'), null)
+    await page.getByText('Original server details', { exact: true }).click()
+    await page.getByText(claim.review_signals[0].message, { exact: true }).waitFor()
+    await page.getByText(claim.estimate.warnings[0], { exact: true }).waitFor()
+    await page.getByText('Original server details', { exact: true }).click()
+    assert.equal(await page.locator('.estimate-table').evaluate(el => el.scrollWidth > el.clientWidth), false)
     assert.equal(await page.getByRole('button', { name: 'Approve', exact: true }).count(), 0)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
     const downloadPromise = page.waitForEvent('download')
@@ -113,10 +123,43 @@ async function main() {
     assert.equal(await page.locator('html').getAttribute('dir'), 'rtl')
     await page.getByRole('heading', { name: 'تقييم المطالبة' }).waitFor()
     assert.ok((await page.locator('body').innerText()).includes('انبعاج'))
+    assert.doesNotMatch(await page.locator('body').innerText(), /[\u0660-\u0669\u06f0-\u06f9]/)
+    assert.match(await page.locator('.total').innerText(), /40\.00.*80\.00/)
+    assert.equal(await page.locator('time').innerText(), '2026-11-24')
+    await page.getByText('يحتاج تأكيد خبير', { exact: true }).waitFor()
+    assert.equal(await page.locator('.estimate-table').evaluate(el => el.scrollWidth > el.clientWidth), false)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
     await fs.mkdir(path.resolve('output/playwright'), { recursive: true })
     await page.screenshot({ path: 'output/playwright/result-ar-mobile.png', fullPage: true })
     await page.getByRole('button', { name: 'English' }).click()
+    const mixedLines = claim.estimate.lines
+    claim.estimate.lines = [mixedLines[0]]
+    await page.reload()
+    await page.locator('.total').filter({ hasText: '40.00' }).waitFor()
+    assert.equal(await page.locator('.subtotal-note').count(), 0)
+    for (const [language, message] of [
+      ['en', 'No automatic estimate — sent to expert review'],
+      ['ar', 'لا يوجد تقدير آلي — أُحيلت إلى مراجعة خبير'],
+    ]) {
+      if (language === 'ar') await page.getByRole('button', { name: 'العربية' }).click()
+      for (const lines of [[mixedLines[1]], []]) {
+        claim.estimate.lines = lines
+        claim.estimate.total_low = 0; claim.estimate.total_high = 0
+        await page.reload()
+        await page.locator('.total').filter({ hasText: message }).waitFor()
+        assert.equal(await page.locator('.subtotal-note').count(), 0)
+        await page.getByRole('link', { name: language === 'ar' ? 'العودة إلى المطالبات' : 'Back to claims' }).click()
+        await page.locator('.claim-total').filter({ hasText: message }).waitFor()
+        await page.getByRole('link', { name: /Toyota Yaris/ }).click()
+        await page.locator('.total').filter({ hasText: message }).waitFor()
+      }
+    }
+    await page.getByRole('button', { name: 'English' }).click()
+    claim.estimate.lines = mixedLines
+    claim.estimate.total_low = 40; claim.estimate.total_high = 80
+    await page.getByRole('link', { name: 'Back to claims' }).click()
+    await page.locator('.claim-summary .subtotal-note').waitFor()
+    assert.match(await page.locator('.claim-total').innerText(), /40\.00.*80\.00/)
     await page.getByRole('button', { name: 'Sign out' }).click()
     await page.getByLabel('Username').fill('insurer')
     await page.getByLabel('Password').fill('smoke-password')
@@ -141,7 +184,7 @@ async function main() {
     assert.equal(pdfRequests, 1)
     assert.ok(photoRequests > 0)
     assert.deepEqual(errors, [])
-    console.log('PASS: login, session restore/expiry, file validation, multipart + idempotent retry, authenticated photos/PDF, SVG overlays, demo/unpriced notes, Arabic RTL/mobile layout, and all three insurer decisions (mock API).')
+    console.log('PASS: login, session restore/expiry, uploads + retry, photos/PDF, overlays, priced/mixed/unpriced/empty estimates, confirmation pills, consolidated notes, Latin digits/dates, English/Arabic 390px layout without table overflow, and insurer decisions (mock API).')
   } finally { await browser.close() }
 }
 main().catch(error => { console.error(error); process.exitCode = 1 })

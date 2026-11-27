@@ -1,0 +1,12 @@
+<section id="pipeline">
+<p class="eyebrow">How it works</p>
+<h2>Three models, then rules a person can read</h2>
+<div class="row">
+<div class="card fade"><span class="pill">Model 1 · CNN</span><h3>Photo check</h3><p class="txt">EfficientNet-B0, transfer learning. Is there damage, and which types? Runs in shadow mode (logs, never blocks).</p></div>
+<div class="card fade d1"><span class="pill">Model 2 · YOLO26</span><h3>Damage finder</h3><p class="txt">Segmentation of 6 damage types: dent, scratch, crack, glass, lamp, tyre.</p></div>
+<div class="card fade d2"><span class="pill">Model 3 · YOLO26</span><h3>Part finder</h3><p class="txt">Segmentation of 10 part groups: bumper, door, hood, lights, glass, mirror, wheel…</p></div>
+<div class="card fade d3"><span class="pill warn">No AI</span><h3>Price engine</h3><p class="txt">Damage ÷ part area → severity → repair or replace → price tables in JOD.</p></div>
+</div>
+<p class="small">Software: Python · PyTorch · Ultralytics YOLO26 · FastAPI · React (Arabic + English) · trained on Modal GPUs</p>
+<aside>Why split it? Each model does one job that can be tested on its own, and the money decision is made by readable rules, not a black box. An insurer can change prices and rules without retraining any model.</aside>
+</section>

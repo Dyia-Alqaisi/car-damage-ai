@@ -1,0 +1,11 @@
+<section id="results" class="dark">
+<p class="eyebrow">Results on held-out test data</p>
+<h2>Three models, measured once on unseen photos</h2>
+<div class="row">
+<div class="card fade"><div class="big">0.96</div><h3>Photo check</h3><p class="txt">Mean AUC over 6 damage types. Finds 95% of damaged photos with 0 false alarms on clean ones.</p></div>
+<div class="card fade d1"><div class="big">0.71</div><h3>Damage finder</h3><p class="txt">Mask mAP50 (YOLO26, 640 px). 3.6 ms per photo on a GPU.</p></div>
+<div class="card fade d2"><div class="big">0.88</div><h3>Part finder</h3><p class="txt">Mask mAP50 on whole-car photos. 4.8 ms per photo.</p></div>
+</div>
+<p class="small">mAP50: how well predicted shapes match the true ones (0–1, higher is better). AUC: how well the model ranks damaged above clean (0.5 = guessing).</p>
+<aside>Explain the two metrics in plain words using the line at the bottom. Then say: the photo check and the part finder are strong; the damage finder is good on big damage and weaker on thin damage, see next slide.</aside>
+</section>

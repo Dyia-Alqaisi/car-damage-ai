@@ -1,0 +1,12 @@
+<section id="choice" class="alt">
+<p class="eyebrow">An engineering decision</p>
+<h2>Bigger images did not pay off</h2>
+<table class="fade d1">
+<tr><th style="width:40%;">Damage model (validation)</th><th>Mask mAP50-95</th><th>Cracks</th><th>Speed</th></tr>
+<tr><td>YOLO26 · 640 px · <b>chosen</b></td><td>0.583</td><td>0.175</td><td>5.4 ms</td></tr>
+<tr><td>YOLO26 · 1024 px</td><td>0.590</td><td>0.176</td><td>14.5 ms</td></tr>
+<tr><td>YOLO11 · 1024 px</td><td>0.551</td><td>0.122</td><td>13.0 ms</td></tr>
+</table>
+<p class="lead fade d2">1024 px was 2.7× slower for +0.007 and no gain on cracks. Rule fixed in advance: under 0.01 difference, choose the faster model. The newer YOLO26 clearly beats YOLO11.</p>
+<aside>Point out that the choice was made on validation data. On the test set 1024 px was about 0.02 better, so the final 640 versus 1024 choice should be re-checked on local Jordanian photos, never by looking at the test set.</aside>
+</section>

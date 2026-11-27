@@ -3,22 +3,23 @@ import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorKey, json, request } from './api'
 import { usePortal } from './context'
-import { ErrorMessage, StatusPill } from './components'
+import { ErrorMessage, EstimateTotal, StatusPill } from './components'
+import { formatDate, isPriced } from './format'
 import { useMoney, useProtectedImage } from './hooks'
 import type { Claim, Photo, Status } from './types'
 
 const colors: Record<string, string> = { dent: '#087c83', scratch: '#a85b00', crack: '#7950b4', glass_shatter: '#1768bb', lamp_broken: '#c03d54', tire_flat: '#52652a' }
 
-function AssessmentWarning({ warning }: { warning: string }) {
+function AssessmentWarning({ warning, hasPriced }: { warning: string; hasPriced: boolean }) {
   const { t } = usePortal()
   const key = warning.startsWith('FakeAssessor:') ? 'fakeWarning'
     : warning.startsWith('Provisional severity') ? 'provisionalWarning'
       : warning.startsWith('Repeated part labels') ? 'mergedWarning'
         : warning.startsWith('DEMO prices:') ? 'demoHelp'
           : warning.includes('damage_part_mismatch') ? 'mismatchWarning'
-            : warning.includes('unpriced expert review') ? 'subtotal'
+            : warning.includes('unpriced expert review') ? (hasPriced ? 'subtotal' : 'noAutomaticEstimate')
               : /^(Missing (labour|part) price:|No priceable repair rule:)/.test(warning) ? 'pricingWarning' : 'additionalWarning'
-  return <li>{t(key)}<details><summary>{t('sourceDetails')}</summary><p dir="auto">{warning}</p></details></li>
+  return <li>{t(key)}</li>
 }
 
 function PhotoAssessment({ photo, index }: { photo: Photo; index: number }) {
@@ -39,7 +40,7 @@ function PhotoAssessment({ photo, index }: { photo: Photo; index: number }) {
         </svg>
       </div>}
     {photo.damages.length ? <ol className="damage-list">{photo.damages.map((damage, i) => <li key={i}><span className="swatch" style={{ background: colors[damage.label] || '#555' }} />
-      {t(damage.label)} · {t(damage.part)} · {t(damage.severity)} <small>({t('confidence')}: {new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format(damage.confidence)})</small></li>)}</ol> : <p>{t('noDamage')}</p>}
+      {t(damage.label)} · {t(damage.part)} · {t(damage.severity)} <small>({t('confidence')}: {new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO', { numberingSystem: 'latn', style: 'percent', maximumFractionDigits: 0 }).format(damage.confidence)})</small></li>)}</ol> : <p>{t('noDamage')}</p>}
   </figure>
 }
 
@@ -75,11 +76,11 @@ function ReviewForm({ claim, onSaved }: { claim: Claim; onSaved: (claim: Claim) 
 }
 
 function ClaimResult({ claim, onSaved }: { claim: Claim; onSaved: (claim: Claim) => void }) {
-  const { t, session, language } = usePortal()
+  const { t, session } = usePortal()
   const money = useMoney()
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
-  const hasUnpriced = claim.estimate.lines.some(line => line.cost_low === null || line.cost_high === null)
+  const sourceNotes = [...claim.review_signals.map(signal => signal.message), ...claim.estimate.warnings]
   async function download() {
     setDownloading(true); setError('')
     try {
@@ -94,18 +95,21 @@ function ClaimResult({ claim, onSaved }: { claim: Claim; onSaved: (claim: Claim)
   }
   return <><Link className="back" to="/claims">{t('back')}</Link><div className="page-heading"><div><h1>{t('assessment')}</h1><p><bdi>{claim.car.make} {claim.car.model} · {claim.car.year}</bdi></p><small className="mono"><bdi>{claim.id}</bdi></small></div><StatusPill status={claim.status} /></div>
     {claim.estimate.prices_are_demo && <aside className="demo-banner" role="note"><strong>{t('demo')}</strong><p>{t('demoHelp')}</p></aside>}
-    <section className="panel summary"><div><div className="eyebrow">{t('total')}</div><p className="total"><bdi>{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi></p>{hasUnpriced && <p>{t('subtotal')}</p>}</div>
-      <div><p>{t('accident_date')}: <bdi>{claim.car.accident_date}</bdi></p><p>{t('car_class')}: {t(claim.car.car_class)}</p><p>{t('created')}: <time dateTime={claim.created_at}>{new Date(claim.created_at).toLocaleDateString(language === 'ar' ? 'ar-JO' : 'en-GB')}</time></p>
+    <section className="panel summary"><div><div className="eyebrow">{t('total')}</div><EstimateTotal estimate={claim.estimate} prominent /></div>
+      <div><p>{t('accident_date')}: <bdi>{formatDate(claim.car.accident_date)}</bdi></p><p>{t('car_class')}: {t(claim.car.car_class)}</p><p>{t('created')}: <time dateTime={claim.created_at}><bdi>{formatDate(claim.created_at)}</bdi></time></p>
         <button onClick={download} disabled={downloading}>{t(downloading ? 'downloading' : 'pdf')}</button></div></section><ErrorMessage code={error} />
-    <section className="panel"><h2>{t('estimate')}</h2>{!claim.estimate.lines.length ? <p>{t('noLines')}</p> :
-      <div className="table-scroll" tabIndex={0} role="region" aria-label={t('estimate')}><table><caption className="sr-only">{t('estimate')}</caption><thead><tr>{['part', 'damages', 'severity', 'decision', 'range'].map(key => <th key={key} scope="col">{t(key)}</th>)}</tr></thead>
-        <tbody>{claim.estimate.lines.map((line, i) => <tr key={i}><th scope="row">{t(line.part)}</th><td>{line.damages.map(t).join('، ')}</td><td>{t(line.severity)}</td>
-          <td>{line.decision === 'expert_review' ? <strong className="expert-line">{t('expert_review')}</strong> : t(line.decision)}</td><td>{line.cost_low === null || line.cost_high === null ? <strong className="expert-line">{t('unpriced')}</strong> : <bdi>{money(line.cost_low, line.cost_high)}</bdi>}</td></tr>)}</tbody></table></div>}</section>
+    <section className="panel"><h2 id="estimate-heading">{t('estimate')}</h2>{!claim.estimate.lines.length ? <p>{t('noLines')}</p> :
+      <div className="table-scroll estimate-table"><table aria-labelledby="estimate-heading" role="table"><thead><tr>{['part', 'damages', 'severity', 'decision', 'range'].map(key => <th key={key} scope="col">{t(key)}</th>)}</tr></thead>
+        <tbody>{claim.estimate.lines.map((line, i) => <tr key={i} role="row"><th scope="row" role="rowheader" data-label={t('part')}>{t(line.part)}</th><td role="cell" data-label={t('damages')}>{line.damages.map(t).join('، ')}</td><td role="cell" data-label={t('severity')}>{t(line.severity)}</td>
+          <td role="cell" data-label={t('decision')}>{line.decision === 'expert_review' ? <strong className="expert-line">{t('expert_review')}</strong> : t(line.decision)}{line.needs_expert_confirmation && <span className="pill expert_review confirmation-pill">{t('needsExpertConfirmation')}</span>}</td>
+          <td role="cell" data-label={t('range')}>{!isPriced(line) || line.cost_low === null || line.cost_high === null ? <strong className="expert-line">{t('unpriced')}</strong> : <bdi>{money(line.cost_low, line.cost_high)}</bdi>}</td></tr>)}</tbody></table></div>}</section>
     <section className="panel"><h2>{t('overlays')}</h2><p>{t('overlayHelp')}</p><ul className="legend" aria-label={t('legend')}>{Object.entries(colors).map(([key, color]) => <li key={key}><span className="swatch" style={{ background: color }} />{t(key)}</li>)}</ul>
       <div className="photo-grid">{claim.photos.map((photo, i) => <PhotoAssessment key={photo.photo_id} photo={photo} index={i} />)}</div></section>
-    {claim.review_signals.length > 0 && <section className="panel review-notes"><h2>{t('reviewNotes')}</h2><p>{t('neutralNotes')}</p><ul>{claim.review_signals.map((signal, i) => <li key={i}>{t(signal.code) !== signal.code ? t(signal.code) : signal.message}
-      <details><summary>{t('sourceDetails')}</summary><p dir="auto">{signal.message}</p></details></li>)}</ul></section>}
-    {claim.estimate.warnings.length > 0 && <section className="panel"><h2>{t('warnings')}</h2><ul>{claim.estimate.warnings.map((warning, i) => <AssessmentWarning key={i} warning={warning} />)}</ul></section>}
+    {sourceNotes.length > 0 && <section className="panel review-notes">
+      {claim.review_signals.length > 0 && <><h2>{t('reviewNotes')}</h2><p>{t('neutralNotes')}</p><ul>{claim.review_signals.map((signal, i) => <li key={i}>{t(signal.code) !== signal.code ? t(signal.code) : t('additionalWarning')}</li>)}</ul></>}
+      {claim.estimate.warnings.length > 0 && <><h2>{t('warnings')}</h2><ul>{claim.estimate.warnings.map((warning, i) => <AssessmentWarning key={i} warning={warning} hasPriced={claim.estimate.lines.some(isPriced)} />)}</ul></>}
+      <details><summary>{t('sourceDetails')}</summary><ul>{sourceNotes.map((note, i) => <li key={i} dir="auto">{note}</li>)}</ul></details>
+    </section>}
     {session?.role === 'insurer' && <ReviewForm claim={claim} onSaved={onSaved} />}
     <details className="versions"><summary>{t('modelVersion')} / {t('pricingVersion')}</summary><p>{t('modelVersion')}: <bdi>{claim.model_version}</bdi></p><p>{t('pricingVersion')}: <bdi>{claim.pricing_version}</bdi></p></details>
   </>
