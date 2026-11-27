@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STAGE = ROOT / "runs" / "hf_space"
 USER = "Dyia-Alqaisi"
-SPACE = f"{USER}/car-damage-ai"
+SPACE = f"{USER}/muayin"
 MODEL_REPO = f"{USER}/car-damage-models"
 CRED = ROOT / "deploy" / ".space_credentials.json"
 WEIGHTS = {
@@ -28,17 +28,17 @@ WEIGHTS = {
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "storage", "node_modules", "dist", "output", ".pytest_tmp", "*.db", "*.jpg", "*.png")
 
 SPACE_README = """---
-title: Car Damage AI
+title: Mu'ayin · مُعاين
 emoji: 🚗
-colorFrom: blue
+colorFrom: green
 colorTo: gray
 sdk: docker
 app_port: 7860
 pinned: false
-short_description: Car damage assessment and repair estimate demo (Jordan)
+short_description: AI car-damage inspection and repair estimate demo (Jordan)
 ---
 
-# Car Damage AI — demo
+# Mu'ayin · مُعاين — demo
 
 Internship project (TJDEED Technology, Amman). Upload photos of a damaged car → AI finds the damage and the
 damaged parts → repair or replace → estimated cost range in JOD → insurer review → PDF report.
@@ -83,14 +83,15 @@ def upload():
                                     "secret_key": secrets.token_urlsafe(48)}, indent=2))
     c = json.loads(CRED.read_text())
     api.create_repo(SPACE, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
-    # Space needs its own read access to the private model repo: reuse the logged-in token.
-    from huggingface_hub import get_token
-    for k, v in {"HF_TOKEN": get_token(), "SECRET_KEY": c["secret_key"],
+    # The Space reads the private model repo with an HF_TOKEN secret. The owner adds that secret
+    # herself (a fine-grained READ token) — this script never copies a login token anywhere.
+    for k, v in {"SECRET_KEY": c["secret_key"],
                  "DEMO_CUSTOMER_PASSWORD": c["demo_customer"], "DEMO_INSURER_PASSWORD": c["demo_insurer"]}.items():
         api.add_space_secret(SPACE, k, v)
-    api.upload_folder(folder_path=str(STAGE), repo_id=SPACE, repo_type="space", commit_message="Deploy car damage demo")
+    api.upload_folder(folder_path=str(STAGE), repo_id=SPACE, repo_type="space", commit_message="Deploy Mu'ayin demo")
     print(f"Space uploaded: https://huggingface.co/spaces/{SPACE}")
     print(f"Demo logins are in {CRED} (local only).")
+    print("NEXT: add a Space secret named HF_TOKEN (a READ token) in the Space settings, then restart the Space.")
 
 
 if __name__ == "__main__":

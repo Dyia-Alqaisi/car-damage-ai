@@ -15,7 +15,7 @@ RUN useradd -m -u 1000 user
 WORKDIR /home/user/app
 COPY requirements-deploy.txt .
 RUN pip install --no-cache-dir torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu \
- && pip install --no-cache-dir -r requirements-deploy.txt
+ && pip install --no-cache-dir -r requirements-deploy.txt \n && pip uninstall -y opencv-python opencv-python-headless && pip install --no-cache-dir 'opencv-python-headless<5'
 COPY --chown=user . .
 COPY --from=web --chown=user /web/dist ./deploy/frontend_dist
 USER user

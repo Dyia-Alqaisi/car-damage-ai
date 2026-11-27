@@ -37,9 +37,13 @@ def main() -> None:
     ap.add_argument("--only", default="landing,customer,insurer")
     ap.add_argument("--sizes", default="desk,phone")
     ap.add_argument("--langs", default="en,ar")
+    ap.add_argument("--live", action="store_true", help="test the deployed Modal app with deploy/.space_credentials.json")
     a = ap.parse_args()
+    global BASE
+    if a.live:
+        BASE = "https://dyiaalqaisi99--muayin.us-east.modal.run"
     only = set(a.only.split(","))
-    creds = json.loads((ROOT / "backend/storage/dev_credentials.json").read_text())
+    creds = json.loads((ROOT / ("deploy/.space_credentials.json" if a.live else "backend/storage/dev_credentials.json")).read_text())
     OUT.mkdir(parents=True, exist_ok=True)
     photo = sorted((ROOT / "data/raw/carparts-seg/images/test").glob("*.jpg"))[30]
     with sync_playwright() as p:
@@ -60,7 +64,7 @@ def main() -> None:
                     page.goto(f"{BASE}/login"); shot(page, f"{tag}_04_login")
                 if "customer" in only:
                     login(page, "demo_customer", creds["demo_customer"])
-                    page.wait_for_selector(".row", timeout=15000); shot(page, f"{tag}_10_claims")
+                    page.wait_for_selector(".row, .empty", timeout=15000); shot(page, f"{tag}_10_claims")
                     page.goto(f"{BASE}/claims/new"); shot(page, f"{tag}_11_new_step1")
                     page.set_input_files(".drop input[multiple]", [str(photo)]); page.wait_for_timeout(500); shot(page, f"{tag}_12_new_photos")
                     page.click(".wiz-actions .btn.primary")
@@ -69,7 +73,7 @@ def main() -> None:
                     shot(page, f"{tag}_13_new_step2")
                     page.click(".wiz-actions .btn.primary"); shot(page, f"{tag}_14_new_step3")
                     page.click(".wiz-actions .btn.primary"); page.wait_for_timeout(250); shot(page, f"{tag}_15_assessing")
-                    page.wait_for_url("**/claims/*-*", timeout=90000)
+                    page.wait_for_url("**/claims/*-*", timeout=180000)
                     page.wait_for_selector(".stage img", timeout=20000); page.wait_for_timeout(1000); shot(page, f"{tag}_16_result_reveal")
                     page.wait_for_timeout(2500); shot(page, f"{tag}_17_result", full=True)
                     page.click("header .linkbtn"); page.wait_for_function("location.pathname === '/'")
