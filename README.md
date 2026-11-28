@@ -9,7 +9,7 @@ Internship final project at **TJDEED Technology** (Amman), by **Dyia Alqaisi**, 
 | | |
 |---|---|
 | 🌐 **Live demo** | https://dyiaalqaisi99--muayin.us-east.modal.run — sign-in required (demo accounts on request). First visit after idle takes ~30–60 s to wake up. |
-| 🎬 **Demo video** | *coming soon* |
+| 🎬 **Demo video** | [Watch the 2-minute demo](https://drive.google.com/file/d/11qF4tMD89bKdGFq8MVzGbBJ_Kf12uDvx/view?usp=sharing) — real crash photos, a real miss, and the human review |
 | 📊 **Model results** | [`reports/model_results.md`](reports/model_results.md) |
 | 🗺️ **Project plan** | [`docs/planning/PROJECT_PLAN.md`](docs/planning/PROJECT_PLAN.md) |
 
