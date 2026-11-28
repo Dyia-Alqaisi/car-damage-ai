@@ -24,7 +24,7 @@ function Amount({ claim }: { claim: Claim }) {
   const { t } = usePortal()
   const money = useMoney()
   const priced = claim.estimate.lines.some(isPriced)
-  return <div className="amount">{priced ? <bdi>{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi> : <span className="muted" style={{ fontSize: 14, fontFamily: 'var(--f-body)', fontWeight: 500 }}>{t('noEstimateShort')}</span>}
+  return <div className="amount">{priced ? <bdi dir="ltr">{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi> : <span className="muted" style={{ fontSize: 14, fontFamily: 'var(--f-body)', fontWeight: 500 }}>{t('noEstimateShort')}</span>}
     {claim.estimate.prices_are_demo && priced && <small>{t('demoChip')}</small>}</div>
 }
 

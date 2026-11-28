@@ -188,7 +188,7 @@ function ClaimResult({ claim, onSaved, fresh }: { claim: Claim; onSaved: (claim:
         </ol>
         <div className="total">
           <div className="lbl"><span>{t('total')}</span>{claim.estimate.prices_are_demo && <span className="demo-chip">{t('demoChip')}</span>}</div>
-          {hasPriced ? <p className="amt"><bdi>{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi></p> : <p className="amt none">{t('noEstimateShort')}</p>}
+          {hasPriced ? <p className="amt"><bdi dir="ltr">{money(claim.estimate.total_low, claim.estimate.total_high)}</bdi></p> : <p className="amt none">{t('noEstimateShort')}</p>}
           {lines.length > 0 && <p className="sub">{fill(t('pricedOf'), { n: pricedCount, m: lines.length })}{!decided && ` · ${t('eN')}`}</p>}
           {claim.estimate.prices_are_demo && hasPriced && <p className="help">{t('demoHelp')}</p>}
         </div>
@@ -215,7 +215,7 @@ function ClaimResult({ claim, onSaved, fresh }: { claim: Claim; onSaved: (claim:
                     <small>{t('severity')}: {line.severity === 'n/a' ? t('sevUnknown') : t(line.severity)}</small>
                     <small>{t('action')}: {priced ? t(line.decision) : t('assessorChecks')}</small>
                     {line.needs_expert_confirmation && <span className="flag">{t('needsExpertConfirmation')}</span>}</span>
-                  {priced ? <span className="price"><bdi>{money(line.cost_low!, line.cost_high!)}</bdi></span> : <span className="price x">{t('notPriced')}</span>}
+                  {priced ? <span className="price"><bdi dir="ltr">{money(line.cost_low!, line.cost_high!)}</bdi></span> : <span className="price x">{t('notPriced')}</span>}
                 </button></li>
             })}
           </ul>}

@@ -10,7 +10,7 @@ export function EstimateTotal({ estimate, prominent = false }: { estimate: Claim
   const hasPriced = estimate.lines.some(isPriced)
   const hasUnpriced = estimate.lines.some(line => !isPriced(line))
   return <div className="estimate-total"><p className={prominent ? 'total' : 'claim-total'}>
-    {hasPriced ? <bdi>{money(estimate.total_low, estimate.total_high)}</bdi> : t('noAutomaticEstimate')}
+    {hasPriced ? <bdi dir="ltr">{money(estimate.total_low, estimate.total_high)}</bdi> : t('noAutomaticEstimate')}
   </p>{hasPriced && hasUnpriced && <p className="subtotal-note">{t('subtotal')}</p>}</div>
 }
 

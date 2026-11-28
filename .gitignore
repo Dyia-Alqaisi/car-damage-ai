@@ -38,3 +38,10 @@ frontend/output/
 
 # backend default storage (photos + claims database) - never commit
 /storage/
+# demo video: dependencies, renders and captured media (auction photos, screenshots) stay local
+video/node_modules/
+video/out/
+video/public/photos/
+video/public/shots/
+video/public/landing/
+video/public/audio/*.wav
