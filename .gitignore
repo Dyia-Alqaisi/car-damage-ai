@@ -45,3 +45,4 @@ video/public/photos/
 video/public/shots/
 video/public/landing/
 video/public/audio/*.wav
+.wrangler/
