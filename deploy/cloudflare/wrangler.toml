@@ -1,0 +1,6 @@
+name = "muayin-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+# Cloudflare creates the DNS record and the HTTPS certificate for this subdomain automatically.
+routes = [{ pattern = "muayin.uc-tech.ai", custom_domain = true }]
